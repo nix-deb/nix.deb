@@ -71,6 +71,10 @@ let
       libsodium = callPackage ./libsodium.nix {
         inherit (pkgs) libsodium;
       };
+
+      libcpuid = callPackage ./libcpuid.nix {
+        inherit (pkgs) libcpuid;
+      };
     }
   );
 in
