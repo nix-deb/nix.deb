@@ -32,6 +32,8 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${sqlite.pname}";
   inherit (sqlite) version src;
 
+  __structuredAttrs = true;
+
   nativeBuildInputs = [
     zlib.sysroot.make
     tcl  # Required for autosetup configure system
@@ -46,19 +48,15 @@ stdenv.mkDerivation (finalAttrs: {
     "--enable-static"
     "--disable-readline"        # No CLI readline support
     "--disable-load-extension"  # We don't need dynamic extension loading
+    # With __structuredAttrs, this is passed as a single array element (spaces preserved)
+    ("CFLAGS=" + lib.concatStringsSep " " [
+      "-DSQLITE_ENABLE_COLUMN_METADATA"
+      "-DSQLITE_ENABLE_UNLOCK_NOTIFY"
+      "-DSQLITE_SECURE_DELETE"
+      "-DSQLITE_MAX_VARIABLE_NUMBER=250000"
+      "-DSQLITE_MAX_EXPR_DEPTH=10000"
+    ])
   ];
-
-  # Minimal CFLAGS for Nix compatibility
-  env.NIX_CFLAGS_COMPILE = toString [
-    "-DSQLITE_ENABLE_COLUMN_METADATA"
-    "-DSQLITE_ENABLE_UNLOCK_NOTIFY"
-    "-DSQLITE_SECURE_DELETE"
-    "-DSQLITE_MAX_VARIABLE_NUMBER=250000"
-    "-DSQLITE_MAX_EXPR_DEPTH=10000"
-  ];
-
-  # Link against math library (needed for some math operations)
-  env.NIX_CFLAGS_LINK = "-lm";
 
   postInstall = ''
     # Remove the sqlite3 CLI binary - we only want the library
