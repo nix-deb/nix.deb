@@ -1,0 +1,28 @@
+{
+  lib,
+  stdenvNoCC,
+  newScope,
+  llvmPackages_latest,
+
+  # Nixpkgs packages (for sources)
+  pkgs,
+
+  # Provided from ./default.nix
+  distroName,
+  distroVersion,
+}:
+let
+  inherit (lib) importJSON makeScope;
+
+  scope = makeScope newScope (
+    self:
+    let
+      inherit (self) callPackage;
+    in
+    {
+      # The distro name and version are always accessible in this scope
+      inherit distroName distroVersion;
+    }
+  );
+in
+scope
