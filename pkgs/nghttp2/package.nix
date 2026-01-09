@@ -23,6 +23,11 @@ stdenv.mkDerivation (finalAttrs: {
     "--enable-lib-only"  # Disables apps, examples, hpack-tools
   ];
 
+  postInstall = ''
+    # Remove empty bin directory to avoid sysroot buildEnv conflicts
+    rmdir $out/bin
+  '';
+
   passthru.sysroot = compiler-rt.sysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
   });
