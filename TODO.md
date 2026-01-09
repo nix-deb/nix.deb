@@ -20,7 +20,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] libcpuid - CPU feature detection
 - [x] libseccomp - Syscall filtering
 - [x] pcre2 - Regex
-- [ ] libunistring - Unicode
+- [x] libunistring - Unicode
 
 ### Tier 2: With Simple Dependencies
 - [ ] openssl (zlib)
