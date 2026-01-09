@@ -16,7 +16,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] xz (liblzma) - LZMA compression
 - [x] zstd - Zstandard compression
 - [x] brotli - Brotli compression
-- [ ] libsodium - Cryptography
+- [x] libsodium - Cryptography
 - [ ] libcpuid - CPU feature detection
 - [ ] libseccomp - Syscall filtering
 - [ ] pcre2 - Regex

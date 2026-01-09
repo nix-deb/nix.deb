@@ -67,6 +67,10 @@ let
       brotli = callPackage ./brotli.nix {
         inherit (pkgs) brotli;
       };
+
+      libsodium = callPackage ./libsodium.nix {
+        inherit (pkgs) libsodium;
+      };
     }
   );
 in
