@@ -39,6 +39,11 @@ let
       libcxx = callPackage ./libcxx.nix {
         inherit (llvmPackages_latest) libcxx libunwind;
       };
+
+      # Tier 1 libraries
+      libblake3 = callPackage ./libblake3.nix {
+        inherit (pkgs) libblake3;
+      };
     }
   );
 in
