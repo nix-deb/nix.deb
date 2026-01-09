@@ -55,6 +55,10 @@ let
       bzip2 = callPackage ./bzip2.nix {
         inherit (pkgs) bzip2;
       };
+
+      xz = callPackage ./xz.nix {
+        inherit (pkgs) xz;
+      };
     }
   );
 in
