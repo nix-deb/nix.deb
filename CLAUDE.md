@@ -64,21 +64,38 @@ file /tmp/test
 
 ### Adding a New Library
 
-Assuming there's some library we want to build named `newlib` in Nixpkgs, and it uses C++:
+**C libraries** use `compiler-rt.sysroot` (no C++ runtime needed):
 
 ```nix
-# lib/newlib.nix
-{ lib, stdenv, libcxx, distroName, newlib }:
+# lib/zlib.nix
+{ lib, stdenv, compiler-rt, distroName, zlib }:
 stdenv.mkDerivation (finalAttrs: {
-  pname = "${distroName}-${newlib.pname}";
-  inherit (newlib) version src;
+  pname = "${distroName}-${zlib.pname}";
+  inherit (zlib) version src;
+
+  nativeBuildInputs = [ compiler-rt.sysroot ];
+
+  passthru.sysroot = compiler-rt.sysroot.override (prev: {
+    paths = (prev.paths or []) ++ [ finalAttrs.finalPackage ];
+  });
+})
+```
+
+**C++ libraries** use `libcxx.sysroot`:
+
+```nix
+# lib/boost.nix
+{ lib, stdenv, libcxx, distroName, boost }:
+stdenv.mkDerivation (finalAttrs: {
+  pname = "${distroName}-${boost.pname}";
+  inherit (boost) version src;
 
   nativeBuildInputs = [ libcxx.sysroot ];
-
-  # Library-specific build config...
 
   passthru.sysroot = libcxx.sysroot.override (prev: {
     paths = (prev.paths or []) ++ [ finalAttrs.finalPackage ];
   });
 })
 ```
+
+This keeps C library chains lightweight. C++ libraries can depend on C library sysroots since `libcxx.sysroot` inherits from `compiler-rt.sysroot`.

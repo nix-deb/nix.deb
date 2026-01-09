@@ -47,6 +47,10 @@ let
       libblake3 = callPackage ./libblake3.nix {
         inherit (pkgs) libblake3;
       };
+
+      zlib = callPackage ./zlib.nix {
+        inherit (pkgs) zlib;
+      };
     }
   );
 in

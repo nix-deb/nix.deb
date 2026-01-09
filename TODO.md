@@ -11,7 +11,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 
 ### Tier 1: Core C Libraries
 - [x] libblake3 - BLAKE3 hash
-- [ ] zlib - Compression
+- [x] zlib - Compression
 - [ ] bzip2 - Compression
 - [ ] xz (liblzma) - LZMA compression
 - [ ] zstd - Zstandard compression
@@ -70,6 +70,10 @@ Large dependency tree starting with aws-c-common. Consider making optional.
 - toml11 >= 4.0.0
 
 ## Build Systems
+
+**Which sysroot to use:**
+- C libraries → `compiler-rt.sysroot`
+- C++ libraries → `libcxx.sysroot`
 
 | Type | Approach |
 |------|----------|
