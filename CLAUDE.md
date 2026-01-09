@@ -24,11 +24,20 @@ Each layer calls `prev.sysroot.override` to add flags and paths. The `buildEnv` 
 
 ### Key Files
 
-- `lib/sysroot.nix` - Creates clang wrapper with `clang.cfg`, cmake toolchain file
-- `lib/glibc.nix` - Extracts .deb packages, fixes symlinks
-- `lib/compiler-rt.nix` - Builds builtins/CRT, sets `-resource-dir`
-- `lib/libcxx.nix` - Builds libc++ stack with `LLVM_ENABLE_RUNTIMES`
-- `lib/package.nix` - Creates the scope with all packages for a distro
+- `lib/default.nix` - Creates distro scopes, auto-discovers packages in `pkgs/`
+- `pkgs/sysroot/package.nix` - Creates clang wrapper with `clang.cfg`, cmake toolchain file
+- `pkgs/glibc/package.nix` - Extracts .deb packages, fixes symlinks
+- `pkgs/compiler-rt/package.nix` - Builds builtins/CRT, sets `-resource-dir`
+- `pkgs/libcxx/package.nix` - Builds libc++ stack with `LLVM_ENABLE_RUNTIMES`
+
+### Adding New Packages
+
+Packages are auto-discovered from `pkgs/*/package.nix`. To add a new package:
+
+1. Create `pkgs/<name>/package.nix`
+2. The package is automatically available as `.#focal.<name>`
+
+No need to edit any central file. The nixpkgs source package is injected as `{ <name> }` in the function arguments.
 
 ## Critical Knowledge
 

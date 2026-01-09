@@ -11,7 +11,7 @@ let
   inherit (lib) attrValues importJSON mapAttrsToList;
   inherit (stdenv.hostPlatform) system;
 
-  debs = importJSON ../${distroName}/glibc.json;
+  debs = importJSON ../../${distroName}/glibc.json;
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-glibc";
