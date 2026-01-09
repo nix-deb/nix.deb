@@ -22,6 +22,11 @@ let
     {
       # The distro name and version are always accessible in this scope
       inherit distroName distroVersion;
+
+      # Derivation constructor for a sysroot environment
+      sysroot = callPackage ./sysroot.nix {
+        inherit (llvmPackages_latest) clang-unwrapped bintools-unwrapped;
+      };
     }
   );
 in
