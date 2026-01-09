@@ -63,6 +63,10 @@ let
       zstd = callPackage ./zstd.nix {
         inherit (pkgs) zstd;
       };
+
+      brotli = callPackage ./brotli.nix {
+        inherit (pkgs) brotli;
+      };
     }
   );
 in
