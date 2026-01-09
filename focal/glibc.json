@@ -1,0 +1,16 @@
+{
+  "x86_64-linux": {
+    "libc": {
+      "url": "http://archive.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.31-0ubuntu9_amd64.deb",
+      "hash": "sha256-hHpo5fHsLNTm/BkcXq8FR0Rd1cRzx2F8BoukRB9jspI="
+    },
+    "libc6-dev": {
+      "url": "http://archive.ubuntu.com/ubuntu/pool/main/g/glibc/libc6-dev_2.31-0ubuntu9_amd64.deb",
+      "hash": "sha256-rbePOPsAx2r0OEvnpMX0HaJC4FvqawSD4Dt+DIZzhHc="
+    },
+    "linux-libc-dev": {
+      "url": "http://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux-libc-dev_5.4.0-26.30_amd64.deb",
+      "hash": "sha256-p9WUIBNKgwfrEe95to4rNcrceUpg+CyH9Fg+N8dj/QE="
+    }
+  }
+}

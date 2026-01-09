@@ -27,6 +27,9 @@ let
       sysroot = callPackage ./sysroot.nix {
         inherit (llvmPackages_latest) clang-unwrapped bintools-unwrapped;
       };
+
+      # The root, from the distro's packages repository
+      glibc = callPackage ./glibc.nix { };
     }
   );
 in
