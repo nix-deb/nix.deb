@@ -1,8 +1,6 @@
 {
   lib,
   stdenv,
-  cmake,
-  ninja,
 
   # From scope
   distroName,
@@ -18,11 +16,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   sourceRoot = "${finalAttrs.src.name}/c";
 
-  nativeBuildInputs = [
-    cmake
-    ninja
-    libcxx.sysroot
-  ];
+  nativeBuildInputs = [ libcxx.sysroot ];
 
   cmakeFlags = [
     # Static libraries by default

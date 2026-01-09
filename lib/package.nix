@@ -23,6 +23,9 @@ let
       # The distro name and version are always accessible in this scope
       inherit distroName distroVersion;
 
+      # We never want to use the built-in compiler tools
+      stdenv = stdenvNoCC;
+
       # Derivation constructor for a sysroot environment
       sysroot = callPackage ./sysroot.nix {
         inherit (llvmPackages_latest) clang-unwrapped bintools-unwrapped;
@@ -33,7 +36,7 @@ let
 
       # Toolchain stages
       compiler-rt = callPackage ./compiler-rt.nix {
-        inherit (llvmPackages_latest) compiler-rt llvm;
+        inherit (llvmPackages_latest) clang-unwrapped compiler-rt llvm;
       };
 
       libcxx = callPackage ./libcxx.nix {

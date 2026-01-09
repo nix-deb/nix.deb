@@ -1,7 +1,7 @@
 {
   lib,
   fetchurl,
-  stdenvNoCC,
+  stdenv,
   dpkg,
   sysroot,
   distroName,
@@ -9,11 +9,11 @@
 }:
 let
   inherit (lib) attrValues importJSON mapAttrsToList;
-  inherit (stdenvNoCC.hostPlatform) system;
+  inherit (stdenv.hostPlatform) system;
 
   debs = importJSON ../${distroName}/glibc.json;
 in
-stdenvNoCC.mkDerivation (finalAttrs: {
+stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-glibc";
   version = distroVersion;
 

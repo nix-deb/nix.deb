@@ -1,23 +1,20 @@
 {
   lib,
   stdenv,
-  cmake,
-  ninja,
   python3,
   buildEnv,
 
   # From scope
-  bintools,
-  clang,
   distroName,
   glibc,
 
   # Directly injected
+  clang-unwrapped,
   compiler-rt,
   llvm,
 }:
 let
-  clangMajor = lib.versions.major (lib.getVersion clang);
+  clangMajor = lib.versions.major (lib.getVersion clang-unwrapped);
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${compiler-rt.pname}";
@@ -26,10 +23,8 @@ stdenv.mkDerivation (finalAttrs: {
   sourceRoot = "${finalAttrs.src.name}/compiler-rt";
 
   nativeBuildInputs = [
-    cmake
-    ninja
-    python3
     glibc.sysroot
+    python3
   ];
 
   cmakeFlags = [
@@ -62,7 +57,11 @@ stdenv.mkDerivation (finalAttrs: {
   passthru.sysroot = glibc.sysroot.override (prev: {
     flags = (prev.flags or { }) // {
       "--rtlib" = "compiler-rt";
+      "-resource-dir" = "$out/lib/clang/${clangMajor}";
     };
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
+    paths = (prev.paths or [ ]) ++ [
+      clang-unwrapped.lib
+      finalAttrs.finalPackage
+    ];
   });
 })

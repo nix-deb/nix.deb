@@ -1,15 +1,11 @@
 {
   lib,
   stdenv,
-  cmake,
-  ninja,
   python3,
   buildEnv,
 
   # From scope
   compiler-rt,
-  clang,
-  bintools,
   distroName,
 
   # Directly injected
@@ -32,10 +28,8 @@ stdenv.mkDerivation (finalAttrs: {
   sourceRoot = "${finalAttrs.src.name}/runtimes";
 
   nativeBuildInputs = [
-    cmake
-    ninja
-    python3
     compiler-rt.sysroot
+    python3
   ];
 
   cmakeFlags = [
