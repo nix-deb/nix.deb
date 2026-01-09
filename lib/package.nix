@@ -35,6 +35,10 @@ let
       compiler-rt = callPackage ./compiler-rt.nix {
         inherit (llvmPackages_latest) compiler-rt llvm;
       };
+
+      libcxx = callPackage ./libcxx.nix {
+        inherit (llvmPackages_latest) libcxx libunwind;
+      };
     }
   );
 in
