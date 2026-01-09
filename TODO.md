@@ -19,7 +19,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] libsodium - Cryptography
 - [x] libcpuid - CPU feature detection
 - [x] libseccomp - Syscall filtering
-- [ ] pcre2 - Regex
+- [x] pcre2 - Regex
 - [ ] libunistring - Unicode
 
 ### Tier 2: With Simple Dependencies
