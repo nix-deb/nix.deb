@@ -26,7 +26,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] openssl (zlib)
 - [x] sqlite (zlib)
 - [ ] libxml2 (zlib, xz)
-- [ ] libidn2 (libunistring)
+- [x] libidn2 (libunistring)
 
 ### Tier 3: Network
 - [ ] nghttp2 (openssl, libxml2)
