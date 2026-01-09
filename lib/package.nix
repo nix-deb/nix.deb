@@ -51,6 +51,10 @@ let
       zlib = callPackage ./zlib.nix {
         inherit (pkgs) zlib;
       };
+
+      bzip2 = callPackage ./bzip2.nix {
+        inherit (pkgs) bzip2;
+      };
     }
   );
 in

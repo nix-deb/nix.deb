@@ -12,7 +12,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 ### Tier 1: Core C Libraries
 - [x] libblake3 - BLAKE3 hash
 - [x] zlib - Compression
-- [ ] bzip2 - Compression
+- [x] bzip2 - Compression
 - [ ] xz (liblzma) - LZMA compression
 - [ ] zstd - Zstandard compression
 - [ ] brotli - Brotli compression
