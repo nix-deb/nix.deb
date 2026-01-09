@@ -28,6 +28,11 @@ stdenv.mkDerivation (finalAttrs: {
     "--disable-doc"
   ];
 
+  # Remove empty bin directory (would conflict with sysroot's bin/)
+  postInstall = ''
+    rmdir $out/bin
+  '';
+
   passthru.sysroot = compiler-rt.sysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
   });
