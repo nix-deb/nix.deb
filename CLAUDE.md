@@ -123,6 +123,30 @@ configureFlags = [ "--host=x86_64-linux-gnu" ... ];
 # CC/AR/RANLIB picked up from environment
 ```
 
+### Passing CFLAGS to Autotools
+
+When you need to pass CFLAGS with spaces (e.g., multiple `-D` defines), use `__structuredAttrs`:
+
+```nix
+__structuredAttrs = true;
+nativeBuildInputs = [ compiler-rt.sysroot.make ];
+
+configureFlags = [
+  "--host=x86_64-linux-gnu"
+  # With __structuredAttrs, this is a single array element (spaces preserved)
+  ("CFLAGS=" + lib.concatStringsSep " " [
+    "-DFOO_ENABLE_FEATURE"
+    "-DFOO_MAX_SIZE=1000"
+  ])
+];
+```
+
+**Why `__structuredAttrs`?** Without it, `configureFlags` is interpolated into a shell string and word-split, so `"CFLAGS=-DA -DB"` becomes two arguments. With `__structuredAttrs`, it's a proper bash array where each element stays intact.
+
+**Alternatives (less preferred):**
+- `env.CFLAGS = "-DA -DB";` — works but separates CFLAGS from configureFlags
+- `NIX_CFLAGS_COMPILE` — heavy-handed, injects into every compiler call via wrapper
+
 ### Makefile Projects (hardcoded CC)
 
 Some Makefiles hardcode `CC=gcc`. Use `__structuredAttrs` with `makeFlagsArray`:
