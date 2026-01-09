@@ -7,15 +7,18 @@
   distroName,
   libssh2,
   nghttp2,
+  brotli,
+  zstd,
+  libidn2,
 
   # Injected from nixpkgs
   curl,
 }:
 
-# Combined sysroot with both libssh2 (includes openssl, zlib) and nghttp2
+# Combined sysroot with all curl dependencies
 let
   sysroot = libssh2.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ nghttp2 ];
+    paths = (prev.paths or [ ]) ++ [ nghttp2 brotli zstd libidn2 ];
   });
 in
 
@@ -33,48 +36,39 @@ stdenv.mkDerivation (finalAttrs: {
   configureFlags = [
     "--host=x86_64-linux-gnu"
 
-    # Static library only, no CLI tools
+    # Static library only
     "--disable-shared"
     "--enable-static"
-    "--disable-manual"
-    "--disable-docs"
 
-    # TLS backend
+    # TLS backend (OpenSSL from sysroot)
     "--with-openssl"
-    "--without-gnutls"
-    "--without-mbedtls"
-    "--without-wolfssl"
-    "--without-rustls"
-    "--without-bearssl"
 
     # HTTP/2 support (needed by Nix for better performance)
     "--with-nghttp2"
-    "--without-ngtcp2"
-    "--without-nghttp3"
-    "--without-quiche"
-    "--without-msh3"
 
     # SSH support (needed for git+ssh:// fetches)
     "--with-libssh2"
-    "--without-libssh"
-    "--without-wolfssh"
 
-    # Compression (zlib is in sysroot)
+    # Compression
     "--with-zlib"
-    "--without-brotli"
-    "--without-zstd"
+    "--with-brotli"
+    "--with-zstd"
+
+    # Internationalized domain names
+    "--with-libidn2"
 
     # Disable features not needed by Nix
-    "--without-libpsl"      # Public Suffix List for cookies - not needed
-    "--without-libidn2"     # Internationalized domain names - not needed
-    "--without-librtmp"     # RTMP streaming - not needed
-    "--without-libgsasl"    # SASL authentication - not needed
-    "--without-hyper"       # Hyper HTTP backend - not needed
+    "--without-libpsl"  # Public Suffix List for cookies - not needed
+
+    # Enable protocols needed by Nix
+    "--enable-http"
+    "--enable-ftp"
+    "--enable-file"
+    "--enable-ipv6"
+    "--enable-proxy"
+    "--enable-cookies"
 
     # Disable protocols not needed by Nix
-    # Nix only needs HTTP, HTTPS, and SSH-related protocols
-    "--disable-ftp"
-    "--disable-file"
     "--disable-ldap"
     "--disable-ldaps"
     "--disable-rtsp"
@@ -88,12 +82,6 @@ stdenv.mkDerivation (finalAttrs: {
     "--disable-gopher"
     "--disable-mqtt"
 
-    # Enable protocols needed by Nix
-    "--enable-http"
-    "--enable-ipv6"
-    "--enable-proxy"
-    "--enable-cookies"
-
     # Enable AWS SigV4 for S3 binary cache operations
     "--enable-aws"
 
@@ -102,22 +90,36 @@ stdenv.mkDerivation (finalAttrs: {
     "--disable-ntlm-wb"
 
     # Disable misc features not needed
-    "--disable-doh"          # DNS-over-HTTPS (Nix doesn't use this)
-    "--disable-websockets"   # WebSockets - not needed
-    "--without-ca-bundle"    # We use system CA store at runtime
+    "--disable-doh"          # DNS-over-HTTPS
+    "--disable-websockets"
+
+    # CA certificates - use system CA store at runtime
+    "--without-ca-bundle"
     "--without-ca-path"
-    "--with-ca-fallback"     # Allow runtime CA discovery
+    "--with-ca-fallback"
 
-    # Thread safety
+    # Use threaded resolver (spawns thread per DNS query using system getaddrinfo).
+    # Alternative is c-ares which is truly async but doesn't use system resolver.
+    # Threaded is better for <100 connections; c-ares scales to thousands.
+    # Nix doesn't need massive concurrency, so threaded + system compat is preferred.
     "--enable-threaded-resolver"
-
-    # Disable c-ares (async DNS) - threaded resolver is sufficient
     "--disable-ares"
   ];
 
-  # Remove bin directory if curl installs anything there despite --disable-manual
-  postInstall = ''
-    rm -rf $out/bin
+  # Only build libcurl, not the curl CLI tool
+  # (curl has no --disable-curl flag, so we build only in lib/)
+  buildPhase = ''
+    runHook preBuild
+    make -C lib
+    runHook postBuild
+  '';
+
+  installPhase = ''
+    runHook preInstall
+    make -C lib install
+    make -C include install
+    make install-pkgconfigDATA
+    runHook postInstall
   '';
 
   passthru.sysroot = sysroot.override (prev: {

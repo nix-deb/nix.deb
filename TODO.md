@@ -32,7 +32,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 ### Tier 3: Network
 - [ ] libssh2 (openssl, zlib)
 - [ ] libpsl (libunistring, libidn2)
-- [ ] curl (openssl, nghttp2, zlib, zstd, brotli, libssh2, libidn2, libpsl)
+- [x] curl (openssl, nghttp2, zlib, zstd, brotli, libssh2, libidn2, libpsl)
 
 ### Tier 4: Higher-Level
 - [ ] libgit2 (openssl, libssh2, zlib, pcre2)
