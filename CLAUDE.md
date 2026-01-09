@@ -32,6 +32,34 @@ Each layer calls `prev.sysroot.override` to add flags and paths. The `buildEnv` 
 
 ## Critical Knowledge
 
+### Sysroot bin/ Conflicts
+
+The sysroot's `bin/` directory contains clang/llvm tool wrappers. If a library installs executables to `bin/`, the sysroot's `buildEnv` will fail when merging paths. Solutions:
+
+1. **Preferred**: Disable building tools via configure flags (e.g., `--disable-programs`, `-DBUILD_TOOLS=OFF`)
+2. **Fallback**: Remove `bin/` in postFixup: `postFixup = ''rm -rf $out/bin'';`
+
+### Nix Build Basics
+
+- Builds are sandboxed with no network access
+- `$out` is the only writable output path
+- After install phase, `$out` becomes read-only
+- Use `postFixup` for cleanup after installation completes
+- CMake flags: use `lib.cmakeBool "FLAG" true/false` helper
+
+### Debugging Builds
+
+```bash
+# Build with verbose output
+nix build -L .#focal.libfoo
+
+# Enter build environment to debug
+nix develop .#focal.libfoo
+
+# Check what's in a build output
+nix build .#focal.libfoo && ls -la result/
+```
+
 ## Build Commands
 
 ```bash
