@@ -30,6 +30,11 @@ let
 
       # The root, from the distro's packages repository
       glibc = callPackage ./glibc.nix { };
+
+      # Toolchain stages
+      compiler-rt = callPackage ./compiler-rt.nix {
+        inherit (llvmPackages_latest) compiler-rt llvm;
+      };
     }
   );
 in
