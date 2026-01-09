@@ -18,7 +18,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] brotli - Brotli compression
 - [x] libsodium - Cryptography
 - [x] libcpuid - CPU feature detection
-- [ ] libseccomp - Syscall filtering
+- [x] libseccomp - Syscall filtering
 - [ ] pcre2 - Regex
 - [ ] libunistring - Unicode
 

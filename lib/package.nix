@@ -13,7 +13,6 @@
 }:
 let
   inherit (lib) importJSON makeScope;
-
   scope = makeScope newScope (
     self:
     let
@@ -74,6 +73,10 @@ let
 
       libcpuid = callPackage ./libcpuid.nix {
         inherit (pkgs) libcpuid;
+      };
+
+      libseccomp = callPackage ./libseccomp.nix {
+        inherit (pkgs) libseccomp;
       };
     }
   );
