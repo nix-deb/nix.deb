@@ -35,7 +35,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] curl (openssl, nghttp2, zlib, zstd, brotli, libssh2, libidn2, libpsl)
 
 ### Tier 4: Higher-Level
-- [ ] libgit2 (openssl, libssh2, zlib, pcre2)
+- [x] libgit2 (openssl, libssh2, zlib, pcre2)
 - [ ] libarchive (zlib, bzip2, xz, zstd, openssl)
 - [ ] boehm-gc
 - [ ] editline
