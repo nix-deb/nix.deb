@@ -23,7 +23,7 @@ stdenv.mkDerivation (finalAttrs: {
   sourceRoot = "${finalAttrs.src.name}/compiler-rt";
 
   nativeBuildInputs = [
-    glibc.sysroot
+    glibc.sysroot.cmake
     python3
   ];
 

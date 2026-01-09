@@ -62,40 +62,43 @@ file /tmp/test
 
 ## Common Patterns
 
-### Adding a New Library
+### Sysroot Variants
 
-**C libraries** use `compiler-rt.sysroot` (no C++ runtime needed):
+Each sysroot has variants for different build systems:
+- `.cmake` - Adds cmake wrapper, ninja, toolchain.cmake
+- `.make` - Exports CC/CXX/AR/RANLIB/etc via setup-hook
 
-```nix
-# lib/zlib.nix
-{ lib, stdenv, compiler-rt, distroName, zlib }:
-stdenv.mkDerivation (finalAttrs: {
-  pname = "${distroName}-${zlib.pname}";
-  inherit (zlib) version src;
-
-  nativeBuildInputs = [ compiler-rt.sysroot ];
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    paths = (prev.paths or []) ++ [ finalAttrs.finalPackage ];
-  });
-})
-```
-
-**C++ libraries** use `libcxx.sysroot`:
+### CMake Projects
 
 ```nix
-# lib/boost.nix
-{ lib, stdenv, libcxx, distroName, boost }:
-stdenv.mkDerivation (finalAttrs: {
-  pname = "${distroName}-${boost.pname}";
-  inherit (boost) version src;
-
-  nativeBuildInputs = [ libcxx.sysroot ];
-
-  passthru.sysroot = libcxx.sysroot.override (prev: {
-    paths = (prev.paths or []) ++ [ finalAttrs.finalPackage ];
-  });
-})
+nativeBuildInputs = [ compiler-rt.sysroot.cmake ];
+# cmake just works - toolchain.cmake is auto-loaded
 ```
 
-This keeps C library chains lightweight. C++ libraries can depend on C library sysroots since `libcxx.sysroot` inherits from `compiler-rt.sysroot`.
+### Autotools Projects
+
+```nix
+nativeBuildInputs = [ compiler-rt.sysroot.make ];
+configureFlags = [ "--host=x86_64-linux-gnu" ... ];
+# CC/AR/RANLIB picked up from environment
+```
+
+### Makefile Projects (hardcoded CC)
+
+Some Makefiles hardcode `CC=gcc`. Use `__structuredAttrs` with `makeFlagsArray`:
+
+```nix
+__structuredAttrs = true;
+nativeBuildInputs = [ compiler-rt.sysroot ];
+
+makeFlagsArray = [
+  "CC=${compiler-rt.sysroot}/bin/clang"
+  "AR=${compiler-rt.sysroot}/bin/ar"
+  "CFLAGS=-O2 -D_FILE_OFFSET_BITS=64"  # spaces preserved
+];
+```
+
+### C vs C++ Libraries
+
+- **C libraries** → `compiler-rt.sysroot` (lighter, no C++ runtime)
+- **C++ libraries** → `libcxx.sysroot` (includes libc++)

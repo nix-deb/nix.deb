@@ -75,14 +75,15 @@ Large dependency tree starting with aws-c-common. Consider making optional.
 - C libraries → `compiler-rt.sysroot`
 - C++ libraries → `libcxx.sysroot`
 
-| Type | Approach |
-|------|----------|
-| cmake | Use sysroot's cmake wrapper directly |
-| autotools | Set CC/CXX to sysroot clang, may need --host flag |
-| meson | Cross-file pointing to sysroot tools |
-| make-only | Set CC/CXX/AR/etc environment variables |
-| boost b2 | Custom toolset definition |
-| header-only | Just copy headers to sysroot |
+| Type | Sysroot Variant | Notes |
+|------|-----------------|-------|
+| cmake | `.cmake` | Toolchain auto-loaded |
+| autotools | `.make` | Add `--host=x86_64-linux-gnu` |
+| make (env) | `.make` | CC/AR/RANLIB from env |
+| make (hardcoded) | base + `makeFlagsArray` | Use `__structuredAttrs = true` |
+| meson | TBD | Cross-file needed |
+| boost b2 | TBD | Custom toolset |
+| header-only | base | Just copy headers |
 
 ## Known Issues
 

@@ -16,7 +16,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   sourceRoot = "${finalAttrs.src.name}/c";
 
-  nativeBuildInputs = [ libcxx.sysroot ];
+  nativeBuildInputs = [ libcxx.sysroot.cmake ];
 
   cmakeFlags = [
     # Static libraries by default

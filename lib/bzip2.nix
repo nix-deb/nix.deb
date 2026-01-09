@@ -14,22 +14,19 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${bzip2.pname}";
   inherit (bzip2) version src;
 
+  __structuredAttrs = true;
+
   nativeBuildInputs = [ compiler-rt.sysroot ];
 
-  # bzip2 uses a simple Makefile, not cmake
   dontUseCmakeConfigure = true;
 
-  # Only build the static library, not the binaries or tests
-  buildPhase = ''
-    runHook preBuild
-    make \
-      CC="${compiler-rt.sysroot}/bin/clang" \
-      AR="${compiler-rt.sysroot}/bin/ar" \
-      RANLIB="${compiler-rt.sysroot}/bin/ranlib" \
-      CFLAGS="-Wall -Winline -O2 -D_FILE_OFFSET_BITS=64" \
-      libbz2.a
-    runHook postBuild
-  '';
+  makeFlagsArray = [
+    "CC=${compiler-rt.sysroot}/bin/clang"
+    "AR=${compiler-rt.sysroot}/bin/ar"
+    "RANLIB=${compiler-rt.sysroot}/bin/ranlib"
+    "CFLAGS=-Wall -Winline -O2 -D_FILE_OFFSET_BITS=64"
+  ];
+  buildFlags = [ "libbz2.a" ];
 
   installPhase = ''
     runHook preInstall

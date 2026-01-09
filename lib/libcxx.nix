@@ -28,7 +28,7 @@ stdenv.mkDerivation (finalAttrs: {
   sourceRoot = "${finalAttrs.src.name}/runtimes";
 
   nativeBuildInputs = [
-    compiler-rt.sysroot
+    compiler-rt.sysroot.cmake
     python3
   ];
 

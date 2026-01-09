@@ -14,7 +14,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${zlib.pname}";
   inherit (zlib) version src;
 
-  nativeBuildInputs = [ compiler-rt.sysroot ];
+  nativeBuildInputs = [ compiler-rt.sysroot.cmake ];
 
   cmakeFlags = [
     # Static libraries by default
