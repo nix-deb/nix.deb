@@ -1,0 +1,85 @@
+# nix.deb Build TODO
+
+Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian glibc.
+
+## Progress
+
+### Toolchain (Complete)
+- [x] glibc - Ubuntu libc from .deb packages
+- [x] compiler-rt - LLVM builtins and CRT objects
+- [x] libcxx - libc++, libc++abi, libunwind
+
+### Tier 1: Core C Libraries
+- [x] libblake3 - BLAKE3 hash
+- [ ] zlib - Compression
+- [ ] bzip2 - Compression
+- [ ] xz (liblzma) - LZMA compression
+- [ ] zstd - Zstandard compression
+- [ ] brotli - Brotli compression
+- [ ] libsodium - Cryptography
+- [ ] libcpuid - CPU feature detection
+- [ ] libseccomp - Syscall filtering
+- [ ] pcre2 - Regex
+- [ ] libunistring - Unicode
+
+### Tier 2: With Simple Dependencies
+- [ ] openssl (zlib)
+- [ ] sqlite (zlib)
+- [ ] libxml2 (zlib, xz)
+- [ ] libidn2 (libunistring)
+
+### Tier 3: Network
+- [ ] nghttp2 (openssl, libxml2)
+- [ ] libssh2 (openssl, zlib)
+- [ ] libpsl (libunistring, libidn2)
+- [ ] curl (openssl, nghttp2, zlib, zstd, brotli, libssh2, libidn2, libpsl)
+
+### Tier 4: Higher-Level
+- [ ] libgit2 (openssl, libssh2, zlib, pcre2)
+- [ ] libarchive (zlib, bzip2, xz, zstd, openssl)
+- [ ] boehm-gc
+- [ ] editline
+- [ ] lowdown
+
+### Tier 5: C++
+- [ ] boost (zlib, bzip2, xz, zstd) - needs: context, coroutine, iostreams, url, container
+- [ ] nlohmann_json (header-only)
+- [ ] toml11 (header-only)
+
+### Tier 6: AWS SDK (Optional)
+Large dependency tree starting with aws-c-common. Consider making optional.
+
+### Tier 7: Nix
+- [ ] nix-util
+- [ ] nix-store
+- [ ] nix-fetchers
+- [ ] nix-expr
+- [ ] nix-flake
+- [ ] nix-main
+- [ ] nix-cmd
+- [ ] nix
+
+## Version Requirements (from Nix meson.build)
+
+- boost >= 1.87.0
+- nlohmann_json >= 3.9
+- sqlite >= 3.6.19
+- libgit2 >= 1.9
+- libeditline >= 1.14
+- lowdown >= 0.9.0
+- toml11 >= 4.0.0
+
+## Build Systems
+
+| Type | Approach |
+|------|----------|
+| cmake | Use sysroot's cmake wrapper directly |
+| autotools | Set CC/CXX to sysroot clang, may need --host flag |
+| meson | Cross-file pointing to sysroot tools |
+| make-only | Set CC/CXX/AR/etc environment variables |
+| boost b2 | Custom toolset definition |
+| header-only | Just copy headers to sysroot |
+
+## Known Issues
+
+- Binaries only run on matching glibc version (e.g., Ubuntu Focal = glibc 2.31)
