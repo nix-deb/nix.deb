@@ -21,6 +21,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] libseccomp - Syscall filtering
 - [x] pcre2 - Regex
 - [x] libunistring - Unicode
+- [x] nghttp2 - HTTP/2
 
 ### Tier 2: With Simple Dependencies
 - [x] openssl (zlib)
@@ -29,7 +30,6 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] libidn2 (libunistring)
 
 ### Tier 3: Network
-- [ ] nghttp2 (openssl, libxml2)
 - [ ] libssh2 (openssl, zlib)
 - [ ] libpsl (libunistring, libidn2)
 - [ ] curl (openssl, nghttp2, zlib, zstd, brotli, libssh2, libidn2, libpsl)
