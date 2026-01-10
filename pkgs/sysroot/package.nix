@@ -27,7 +27,7 @@ let
         mapAttrsToList
         ;
 
-      inherit (buildPackages) cmakeMinimal ninja runtimeShell;
+      inherit (buildPackages) cmakeMinimal meson ninja pkg-config runtimeShell;
 
       defaultArgs = {
         name = "${distroName}-sysroot-${distroVersion}";
@@ -124,6 +124,71 @@ let
                 $out/nix-support/setup-hook
             '';
           };
+
+          passthru.meson =
+            let
+              mesonExe = lib.getExe meson;
+            in
+            result.override {
+              postBuild = buildSysroot + ''
+                # Symlink ninja and pkg-config
+                ln -s ${lib.getExe ninja} $out/bin/ninja
+                ln -s ${lib.getExe pkg-config} $out/bin/pkg-config
+
+                # Create meson cross file
+                cat > $out/meson-cross.ini <<EOF
+                [binaries]
+                c = '$out/bin/clang'
+                cpp = '$out/bin/clang++'
+                ar = '$out/bin/ar'
+                strip = '$out/bin/strip'
+                pkg-config = '$out/bin/pkg-config'
+
+                [built-in options]
+                c_args = ['--sysroot=$out']
+                cpp_args = ['--sysroot=$out', '-stdlib=libc++']
+                c_link_args = ['--sysroot=$out']
+                cpp_link_args = ['--sysroot=$out', '-stdlib=libc++']
+                pkg_config_path = '$out/lib/pkgconfig'
+
+                [host_machine]
+                system = 'linux'
+                cpu_family = 'x86_64'
+                cpu = 'x86_64'
+                endian = 'little'
+                EOF
+
+                # Setup hook for meson
+                mkdir -p $out/nix-support
+                cat > $out/nix-support/setup-hook <<EOF
+                export PKG_CONFIG_PATH=\$out/lib/pkgconfig
+                mesonConfigurePhase() {
+                    runHook preConfigure
+                    ${mesonExe} setup build \\
+                        --cross-file=$out/meson-cross.ini \\
+                        --prefix=\$out \\
+                        "\''${mesonFlags[@]}"
+                    cd build
+                    runHook postConfigure
+                }
+                configurePhase=mesonConfigurePhase
+
+                mesonBuildPhase() {
+                    runHook preBuild
+                    ${mesonExe} compile -j\''${NIX_BUILD_CORES:-1}
+                    runHook postBuild
+                }
+                buildPhase=mesonBuildPhase
+
+                mesonInstallPhase() {
+                    runHook preInstall
+                    ${mesonExe} install --no-rebuild
+                    runHook postInstall
+                }
+                installPhase=mesonInstallPhase
+                EOF
+              '';
+            };
         };
       result = buildEnv buildEnvArgs;
     in

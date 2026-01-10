@@ -54,11 +54,12 @@ in
             rest = concatMap (
               name:
               let
+                # Only inject from nixpkgs if the attribute exists
+                nixpkgsInjection =
+                  if pkgs ? ${name} then { ${name} = pkgs.${name}; } else { };
                 result = {
                   inherit name;
-                  value = self.callPackage ../pkgs/${name}/package.nix {
-                    ${name} = pkgs.${name};
-                  };
+                  value = self.callPackage ../pkgs/${name}/package.nix nixpkgsInjection;
                 };
               in
               if listing.${name} == "directory" && !(base ? ${name}) then [ result ] else [ ]

@@ -72,7 +72,7 @@ All cmake. Enables `s3://` URIs for `nix copy`. Without it, Nix works fine (use 
 - [x] aws-sdk-cpp - Main SDK (aws-crt-cpp, curl, openssl, zlib) - build with: s3, transfer, identity-management, cognito-identity, sts
 
 ### Tier 7: Nix
-- [ ] nix-util
+- [x] nix-util
 - [ ] nix-store
 - [ ] nix-fetchers
 - [ ] nix-expr
@@ -103,7 +103,7 @@ All cmake. Enables `s3://` URIs for `nix copy`. Without it, Nix works fine (use 
 | autotools | `.make` | Add `--host=x86_64-linux-gnu` |
 | make (env) | `.make` | CC/AR/RANLIB from env |
 | make (hardcoded) | base + `makeFlagsArray` | Use `__structuredAttrs = true` |
-| meson | TBD | Cross-file needed |
+| meson | `.meson` | Cross-file auto-loaded |
 | boost b2 | `libcxx.sysroot` | Custom user-config.jam with clang toolset |
 | header-only | base | Just copy headers |
 

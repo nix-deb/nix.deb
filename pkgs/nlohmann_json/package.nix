@@ -24,8 +24,15 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   # Fix broken pkgconfig file (double slashes in paths)
+  # The issue is CMAKE_INSTALL_INCLUDEDIR is an absolute path, but the .pc.in template
+  # uses ${prefix}/${CMAKE_INSTALL_INCLUDEDIR}. Use sed to fix it.
   postInstall = ''
-    rm -rf $out/share/pkgconfig
+    substituteInPlace $out/share/pkgconfig/nlohmann_json.pc \
+      --replace-fail '${"\${prefix}"}/' ""
+
+    # Move pkgconfig to lib/ for standard discovery
+    mkdir -p $out/lib
+    mv $out/share/pkgconfig $out/lib/
   '';
 
   passthru.sysroot = libcxx.sysroot.override (prev: {
