@@ -8,6 +8,7 @@
   bzip2,
   xz,
   zstd,
+  acl,
 
   # Injected from nixpkgs
   libarchive,
@@ -15,9 +16,10 @@
 
 # libarchive needs: zlib, bzip2, xz/lzma, zstd for compression
 # openssl.sysroot already includes zlib, so we just add the other compression libs
+# acl.sysroot includes libacl and libattr for ACL/xattr support
 let
   sysroot = openssl.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ bzip2 xz zstd ];
+    paths = (prev.paths or [ ]) ++ [ bzip2 xz zstd acl ];
   });
 in
 
@@ -72,8 +74,8 @@ stdenv.mkDerivation (finalAttrs: {
     # Enable extended attributes - uses glibc's sys/xattr.h (no extra library needed)
     (lib.cmakeBool "ENABLE_XATTR" true)
 
-    # Disable ACLs - requires libacl which we haven't built yet
-    (lib.cmakeBool "ENABLE_ACL" false)
+    # Enable ACLs - uses libacl/libattr
+    (lib.cmakeBool "ENABLE_ACL" true)
 
     # Disable PCRE - use libc regex
     (lib.cmakeBool "ENABLE_PCREPOSIX" false)
