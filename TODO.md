@@ -41,7 +41,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] libarchive (zlib, bzip2, xz, zstd, openssl)
 - [x] boehm-gc
 - [ ] editline
-- [ ] lowdown
+- [x] lowdown
 
 ### Tier 5: C++
 - [ ] boost (zlib, bzip2, xz, zstd) - needs: context, coroutine, iostreams, url, container
