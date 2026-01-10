@@ -5,7 +5,7 @@
 
   # From scope
   distroName,
-  compiler-rt,
+  libcxx,
 
   # Injected from nixpkgs
   boehmgc,
@@ -16,7 +16,7 @@ stdenv.mkDerivation (finalAttrs: {
   inherit (boehmgc) version src;
 
   nativeBuildInputs = [
-    compiler-rt.sysroot.make
+    libcxx.sysroot.make
     autoreconfHook
   ];
 
@@ -36,9 +36,11 @@ stdenv.mkDerivation (finalAttrs: {
     "--with-libatomic-ops=none"
     # Enable large config for large heaps (required by Nix)
     "--enable-large-config"
+    # Enable C++ support (needed for gc_cpp.h used by nix-expr)
+    "--enable-cplusplus"
   ];
 
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
+  passthru.sysroot = libcxx.sysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
   });
 })

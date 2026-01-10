@@ -75,7 +75,7 @@ All cmake. Enables `s3://` URIs for `nix copy`. Without it, Nix works fine (use 
 - [x] nix-util
 - [x] nix-store
 - [x] nix-fetchers
-- [ ] nix-expr
+- [x] nix-expr
 - [ ] nix-flake
 - [ ] nix-main
 - [ ] nix-cmd
