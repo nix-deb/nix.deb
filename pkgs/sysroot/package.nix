@@ -144,6 +144,9 @@ let
                 PKGCONFIG
                 chmod +x $out/bin/pkg-config
 
+                # Symlink cmake (needed for meson's cmake dependency method, e.g., toml11)
+                ln -s ${lib.getExe cmakeMinimal} $out/bin/cmake
+
                 # Create meson cross file
                 cat > $out/meson-cross.ini <<EOF
                 [binaries]
@@ -152,15 +155,18 @@ let
                 ar = '$out/bin/ar'
                 strip = '$out/bin/strip'
                 pkg-config = '$out/bin/pkg-config'
+                cmake = '$out/bin/cmake'
 
                 [built-in options]
                 c_args = ['--sysroot=$out']
-                cpp_args = ['--sysroot=$out', '-stdlib=libc++']
+                # -Wno-error=undef is needed because Boehm GC headers check _MSVC_LANG (MSVC-only) which triggers -Werror=undef
+                cpp_args = ['--sysroot=$out', '-stdlib=libc++', '-Wno-error=undef']
                 c_link_args = ['--sysroot=$out']
                 cpp_link_args = ['--sysroot=$out', '-stdlib=libc++']
 
                 [properties]
                 pkg_config_libdir = '$out/lib/pkgconfig'
+                cmake_prefix_path = '$out/lib/cmake'
 
                 [host_machine]
                 system = 'linux'

@@ -44,7 +44,7 @@ in
 
               # Toolchain stages
               compiler-rt = self.callPackage ../pkgs/compiler-rt/package.nix {
-                inherit (llvmPackages_latest) clang-unwrapped compiler-rt llvm;
+                inherit (llvmPackages_latest) compiler-rt llvm;
               };
 
               libcxx = self.callPackage ../pkgs/libcxx/package.nix {
