@@ -5,7 +5,7 @@
 
   # From scope
   distroName,
-  libcxx,
+  cxxsysroot,
   libblake3,
   boost,
   zlib,
@@ -26,7 +26,7 @@
 let
   nix = buildPackages.nixVersions.nix_2_32;
 
-  sysroot = libcxx.sysroot.override (prev: {
+  sysroot = cxxsysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [
       libblake3
       boost
@@ -113,8 +113,4 @@ static int unix_close_range(unsigned int first, unsigned int last, int flags)
     # Remove bin/ if it exists to avoid sysroot conflicts
     rm -rf $out/bin
   '';
-
-  passthru.sysroot = sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

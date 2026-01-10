@@ -4,7 +4,7 @@
 
   # From scope
   distroName,
-  compiler-rt,
+  csysroot,
 
   # Injected from nixpkgs
   attr,
@@ -14,7 +14,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-libattr";
   inherit (attr) version src;
 
-  nativeBuildInputs = [ compiler-rt.sysroot.make ];
+  nativeBuildInputs = [ csysroot.make ];
 
   configureFlags = [
     "--host=x86_64-linux-gnu"
@@ -26,8 +26,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Remove binaries - we only need the library
     rm -rf $out/bin
   '';
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

@@ -4,6 +4,9 @@
 
   # From scope
   distroName,
+  csysroot,
+  zlib,
+  openssl,
   libssh2,
   pcre2,
 
@@ -12,10 +15,9 @@
 }:
 
 # libgit2 needs: openssl (TLS), zlib (compression), libssh2 (SSH transport), pcre2 (regex)
-# libssh2.sysroot already includes openssl and zlib, so we just need to add pcre2
 let
-  sysroot = libssh2.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ pcre2 ];
+  sysroot = csysroot.override (prev: {
+    paths = (prev.paths or [ ]) ++ [ zlib openssl libssh2 pcre2 ];
   });
 in
 
@@ -73,8 +75,4 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace $out/lib/pkgconfig/libgit2.pc \
       --replace-fail "Requires.private: openssl" "Requires.private: libssh2 openssl"
   '';
-
-  passthru.sysroot = sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

@@ -5,7 +5,7 @@
 
   # From scope
   distroName,
-  compiler-rt,
+  csysroot,
 
   # Injected from nixpkgs
   lowdown,
@@ -18,7 +18,7 @@ stdenv.mkDerivation (finalAttrs: {
   __structuredAttrs = true;
 
   nativeBuildInputs = [
-    compiler-rt.sysroot
+    csysroot
     bmake
   ];
 
@@ -28,8 +28,8 @@ stdenv.mkDerivation (finalAttrs: {
     runHook preConfigure
 
     ./configure \
-      CC="${compiler-rt.sysroot}/bin/clang" \
-      AR="${compiler-rt.sysroot}/bin/ar" \
+      CC="${csysroot}/bin/clang" \
+      AR="${csysroot}/bin/ar" \
       PREFIX="$out"
 
     runHook postConfigure
@@ -40,8 +40,8 @@ stdenv.mkDerivation (finalAttrs: {
     runHook preBuild
 
     bmake \
-      CC="${compiler-rt.sysroot}/bin/clang" \
-      AR="${compiler-rt.sysroot}/bin/ar" \
+      CC="${csysroot}/bin/clang" \
+      AR="${csysroot}/bin/ar" \
       liblowdown.a lowdown.pc
 
     runHook postBuild
@@ -51,8 +51,8 @@ stdenv.mkDerivation (finalAttrs: {
     runHook preInstall
 
     bmake \
-      CC="${compiler-rt.sysroot}/bin/clang" \
-      AR="${compiler-rt.sysroot}/bin/ar" \
+      CC="${csysroot}/bin/clang" \
+      AR="${csysroot}/bin/ar" \
       install_static
 
     runHook postInstall
@@ -62,8 +62,4 @@ stdenv.mkDerivation (finalAttrs: {
   postInstall = ''
     rm -rf $out/bin
   '';
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

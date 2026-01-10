@@ -5,7 +5,7 @@
 
   # From scope
   distroName,
-  libcxx,
+  cxxsysroot,
   zlib,
   bzip2,
   xz,
@@ -18,7 +18,7 @@
 # Boost needs: zlib, bzip2, xz/lzma, zstd for iostreams compression support
 # Required components: context, coroutine, iostreams, url, container (+ headers)
 let
-  sysroot = libcxx.sysroot.override (prev: {
+  sysroot = cxxsysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [ zlib bzip2 xz zstd ];
   });
 in
@@ -125,8 +125,4 @@ stdenv.mkDerivation (finalAttrs: {
 
     runHook postInstall
   '';
-
-  passthru.sysroot = sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

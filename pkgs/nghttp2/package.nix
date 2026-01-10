@@ -4,7 +4,7 @@
 
   # From scope
   distroName,
-  compiler-rt,
+  csysroot,
 
   # Injected from nixpkgs
   nghttp2,
@@ -14,7 +14,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${nghttp2.pname}";
   inherit (nghttp2) version src;
 
-  nativeBuildInputs = [ compiler-rt.sysroot.make ];
+  nativeBuildInputs = [ csysroot.make ];
 
   configureFlags = [
     "--host=x86_64-linux-gnu"
@@ -27,8 +27,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Remove empty bin directory to avoid sysroot buildEnv conflicts
     rmdir $out/bin
   '';
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

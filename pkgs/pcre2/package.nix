@@ -4,7 +4,7 @@
 
   # From scope
   distroName,
-  compiler-rt,
+  csysroot,
 
   # Injected from nixpkgs
   pcre2,
@@ -14,7 +14,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${pcre2.pname}";
   inherit (pcre2) version src;
 
-  nativeBuildInputs = [ compiler-rt.sysroot.cmake ];
+  nativeBuildInputs = [ csysroot.cmake ];
 
   cmakeFlags = [
     (lib.cmakeBool "BUILD_SHARED_LIBS" false)
@@ -34,8 +34,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Remove bin/ directory (contains pcre2-config script we don't need)
     rm -rf $out/bin
   '';
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

@@ -4,19 +4,24 @@
 
   # From scope
   distroName,
+  csysroot,
   libunistring,
 
   # Injected from nixpkgs
   libidn2,
 }:
-
+let
+  sysroot = csysroot.override (prev: {
+    paths = (prev.paths or [ ]) ++ [ libunistring ];
+  });
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-libidn2";
 
   # Note: libidn2 top-level points to "bin" output; use .out for src/version
   inherit (libidn2.out) version src;
 
-  nativeBuildInputs = [ libunistring.sysroot.make ];
+  nativeBuildInputs = [ sysroot.make ];
 
   configureFlags = [
     "--host=x86_64-linux-gnu"
@@ -31,8 +36,4 @@ stdenv.mkDerivation (finalAttrs: {
   postInstall = ''
     rm -rf $out/bin  # idn2 CLI tool - no configure flag to disable
   '';
-
-  passthru.sysroot = libunistring.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

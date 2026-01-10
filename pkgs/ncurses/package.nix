@@ -5,7 +5,7 @@
 
   # From scope
   distroName,
-  compiler-rt,
+  csysroot,
 
   # Injected from nixpkgs
   ncurses,
@@ -17,7 +17,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   depsBuildBuild = [ buildPackages.stdenv.cc ];
   nativeBuildInputs = [
-    compiler-rt.sysroot.make
+    csysroot.make
     # Need native tic for building terminfo database
     buildPackages.ncurses
   ];
@@ -54,8 +54,4 @@ stdenv.mkDerivation (finalAttrs: {
     done
     ln -sf libncursesw.a $out/lib/libcurses.a
   '';
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

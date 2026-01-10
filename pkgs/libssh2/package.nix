@@ -3,17 +3,23 @@
 
   # From scope
   distroName,
+  csysroot,
+  zlib,
   openssl,
 
   # Injected from nixpkgs
   libssh2,
 }:
-
+let
+  sysroot = csysroot.override (prev: {
+    paths = (prev.paths or [ ]) ++ [ zlib openssl ];
+  });
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${libssh2.pname}";
   inherit (libssh2) version src;
 
-  nativeBuildInputs = [ openssl.sysroot.make ];
+  nativeBuildInputs = [ sysroot.make ];
 
   configureFlags = [
     "--host=x86_64-linux-gnu"
@@ -23,8 +29,4 @@ stdenv.mkDerivation (finalAttrs: {
     "--with-libz"
     "--disable-examples-build"
   ];
-
-  passthru.sysroot = openssl.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

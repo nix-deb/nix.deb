@@ -4,17 +4,23 @@
 
   # From scope
   distroName,
+  mkSysroot,
+  csysroot,
   attr,
 
   # Injected from nixpkgs
   acl,
 }:
-
+let
+  sysroot = csysroot.override (prev: {
+    paths = (prev.paths or [ ]) ++ [ attr ];
+  });
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-libacl";
   inherit (acl) version src;
 
-  nativeBuildInputs = [ attr.sysroot.make ];
+  nativeBuildInputs = [ sysroot.make ];
 
   configureFlags = [
     "--host=x86_64-linux-gnu"
@@ -30,8 +36,4 @@ stdenv.mkDerivation (finalAttrs: {
     # libacl uses libattr but doesn't declare it in the .pc file
     echo "Requires.private: libattr" >> $out/lib/pkgconfig/libacl.pc
   '';
-
-  passthru.sysroot = attr.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

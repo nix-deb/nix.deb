@@ -4,7 +4,7 @@
 
   # From scope
   distroName,
-  compiler-rt,
+  csysroot,
 
   # Injected from nixpkgs
   zlib,
@@ -14,7 +14,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${zlib.pname}";
   inherit (zlib) version src;
 
-  nativeBuildInputs = [ compiler-rt.sysroot.cmake ];
+  nativeBuildInputs = [ csysroot.cmake ];
 
   cmakeFlags = [
     # Static libraries by default
@@ -29,8 +29,4 @@ stdenv.mkDerivation (finalAttrs: {
       rmdir $out/share/pkgconfig
     fi
   '';
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

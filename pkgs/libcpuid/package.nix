@@ -4,7 +4,7 @@
 
   # From scope
   distroName,
-  compiler-rt,
+  csysroot,
 
   # Injected from nixpkgs
   libcpuid,
@@ -14,7 +14,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${libcpuid.pname}";
   inherit (libcpuid) version src;
 
-  nativeBuildInputs = [ compiler-rt.sysroot.cmake ];
+  nativeBuildInputs = [ csysroot.cmake ];
 
   cmakeFlags = [
     (lib.cmakeBool "BUILD_SHARED_LIBS" false)
@@ -26,8 +26,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Remove cpuid_tool binary (not needed)
     rm -rf $out/bin
   '';
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

@@ -13,6 +13,8 @@ let
     makeScope
     mapAttrs
     removeSuffix
+    getVersion
+    versions
     ;
   distros = importJSON ../distros.json;
 in
@@ -23,6 +25,7 @@ in
       let
         pkgs = nixpkgs.legacyPackages.${system};
         inherit (pkgs) stdenvNoCC newScope llvmPackages_latest;
+        clangMajor = versions.major (getVersion llvmPackages_latest.clang-unwrapped);
         distroScope =
           self:
           let
@@ -32,7 +35,7 @@ in
               stdenv = stdenvNoCC;
 
               # Derivation constructor for a sysroot environment
-              sysroot = self.callPackage ../pkgs/sysroot/package.nix {
+              mkSysroot = self.callPackage ../pkgs/sysroot/package.nix {
                 inherit (llvmPackages_latest) clang-unwrapped bintools-unwrapped;
               };
 
@@ -46,6 +49,42 @@ in
 
               libcxx = self.callPackage ../pkgs/libcxx/package.nix {
                 inherit (llvmPackages_latest) libcxx libunwind;
+              };
+
+              # Base sysroots for building packages
+              # glibc.sysroot - minimal C sysroot without compiler-rt
+              # compiler-rt.sysroot - C sysroot with compiler-rt (for C libraries)
+              # libcxx.sysroot - C++ sysroot with libc++ (for C++ libraries)
+              sysroot = self.mkSysroot.override {
+                paths = [ self.glibc ];
+              };
+
+              csysroot = self.mkSysroot.override {
+                flags = {
+                  "--rtlib" = "compiler-rt";
+                  "-resource-dir" = "$out/lib/clang/${clangMajor}";
+                };
+                paths = [
+                  self.glibc
+                  llvmPackages_latest.clang-unwrapped.lib
+                  self.compiler-rt
+                ];
+              };
+
+              cxxsysroot = self.mkSysroot.override {
+                flags = {
+                  "--rtlib" = "compiler-rt";
+                  "-resource-dir" = "$out/lib/clang/${clangMajor}";
+                  "--unwindlib" = "libunwind";
+                  "-stdlib" = "libc++";
+                  "-cxx-isystem$out/include/c++/v1" = null;
+                };
+                paths = [
+                  self.glibc
+                  llvmPackages_latest.clang-unwrapped.lib
+                  self.compiler-rt
+                  self.libcxx
+                ];
               };
             };
 

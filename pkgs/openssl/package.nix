@@ -5,6 +5,7 @@
 
   # From scope
   distroName,
+  csysroot,
   zlib,
 
   # Injected from nixpkgs
@@ -15,7 +16,11 @@
   # likely be /usr/share/nix/openssl to avoid conflicts with system OpenSSL.
   sslRuntimeDir ? "/etc/ssl",
 }:
-
+let
+  sysroot = csysroot.override (prev: {
+    paths = (prev.paths or [ ]) ++ [ zlib ];
+  });
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${openssl.pname}";
   inherit (openssl) version src;
@@ -23,7 +28,7 @@ stdenv.mkDerivation (finalAttrs: {
   __structuredAttrs = true;
 
   nativeBuildInputs = [
-    zlib.sysroot.make
+    sysroot.make
     perl
   ];
 
@@ -103,8 +108,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Remove bin dir because it is empty
     rmdir $out/bin
   '';
-
-  passthru.sysroot = zlib.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

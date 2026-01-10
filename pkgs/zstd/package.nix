@@ -4,7 +4,7 @@
 
   # From scope
   distroName,
-  compiler-rt,
+  csysroot,
 
   # Injected from nixpkgs
   zstd,
@@ -14,11 +14,11 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${zstd.pname}";
   inherit (zstd) version src;
 
-  nativeBuildInputs = [ compiler-rt.sysroot.cmake ];
+  nativeBuildInputs = [ csysroot.cmake ];
 
   cmakeDir = "../build/cmake";
 
-  # Remove CXX from project() languages - compiler-rt.sysroot doesn't have C++ runtime
+  # Remove CXX from project() languages - csysroot doesn't have C++ runtime
   # CXX is only needed for contrib/tests which we disable anyway
   postPatch = ''
     substituteInPlace build/cmake/CMakeLists.txt \
@@ -35,8 +35,4 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "ZSTD_BUILD_CONTRIB" false)
     (lib.cmakeBool "ZSTD_LEGACY_SUPPORT" false)
   ];
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

@@ -4,7 +4,7 @@
 
   # From scope
   distroName,
-  libcxx,
+  cxxsysroot,
 
   # Injected from nixpkgs
   nlohmann_json,
@@ -15,7 +15,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${nlohmann_json.pname}";
   inherit (nlohmann_json) version src;
 
-  nativeBuildInputs = [ libcxx.sysroot.cmake ];
+  nativeBuildInputs = [ cxxsysroot.cmake ];
 
   cmakeFlags = [
     (lib.cmakeBool "JSON_BuildTests" false)
@@ -34,8 +34,4 @@ stdenv.mkDerivation (finalAttrs: {
     mkdir -p $out/lib
     mv $out/share/pkgconfig $out/lib/
   '';
-
-  passthru.sysroot = libcxx.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

@@ -5,19 +5,81 @@
 
   # From scope
   distroName,
-  # Additional dependencies not already in nix-fetchers.sysroot
+  cxxsysroot,
+  # nix-util and its dependencies
+  nix-util,
+  libblake3,
+  boost,
+  zlib,
+  openssl,
+  libarchive,
+  libsodium,
+  brotli,
+  libcpuid,
+  nlohmann_json,
+  # libarchive dependencies (for static linking)
+  acl,
+  attr,
+  bzip2,
+  xz,
+  zstd,
+  # curl and its dependencies
+  curl,
+  nghttp2,
+  libssh2,
+  libidn2,
+  libunistring,
+  # nix-store dependencies
+  libseccomp,
+  sqlite,
+  nix-store,
+  # nix-fetchers dependencies
+  pcre2,
+  libgit2,
+  nix-fetchers,
+  # nix-expr dependencies
   boehmgc,
   toml11,
-  nix-fetchers,
 }:
 
 let
   nix = buildPackages.nixVersions.nix_2_32;
 
-  # Start from nix-fetchers.sysroot and add nix-expr specific dependencies
-  # nix-fetchers.sysroot already has boost, nlohmann_json (via nix-util)
-  sysroot = nix-fetchers.sysroot.override (prev: {
+  # Build a sysroot with all dependencies for nix-expr
+  sysroot = cxxsysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [
+      # nix-util and its dependencies
+      nix-util
+      libblake3
+      boost
+      zlib
+      openssl
+      libarchive
+      libsodium
+      brotli
+      libcpuid
+      nlohmann_json
+      # libarchive dependencies needed for static linking
+      acl
+      attr
+      bzip2
+      xz
+      zstd
+      # curl and its dependencies
+      curl
+      nghttp2
+      libssh2
+      libunistring
+      libidn2
+      # nix-store dependencies
+      libseccomp
+      sqlite
+      nix-store
+      # nix-fetchers dependencies
+      pcre2
+      libgit2
+      nix-fetchers
+      # nix-expr dependencies
       boehmgc
       toml11
     ];
@@ -95,8 +157,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Remove bin/ if it exists to avoid sysroot conflicts
     rm -rf $out/bin
   '';
-
-  passthru.sysroot = sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

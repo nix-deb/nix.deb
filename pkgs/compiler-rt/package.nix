@@ -2,19 +2,17 @@
   lib,
   stdenv,
   python3,
-  buildEnv,
 
   # From scope
   distroName,
-  glibc,
+  sysroot,
 
   # Directly injected
-  clang-unwrapped,
   compiler-rt,
   llvm,
 }:
 let
-  clangMajor = lib.versions.major (lib.getVersion clang-unwrapped);
+  clangMajor = lib.versions.major (lib.getVersion compiler-rt);
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${compiler-rt.pname}";
@@ -23,7 +21,7 @@ stdenv.mkDerivation (finalAttrs: {
   sourceRoot = "${finalAttrs.src.name}/compiler-rt";
 
   nativeBuildInputs = [
-    glibc.sysroot.cmake
+    sysroot.cmake
     python3
   ];
 
@@ -53,15 +51,4 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeFeature "COMPILER_RT_INSTALL_PATH" "lib/clang/${clangMajor}")
     (lib.cmakeBool "LLVM_ENABLE_PER_TARGET_RUNTIME_DIR" true)
   ];
-
-  passthru.sysroot = glibc.sysroot.override (prev: {
-    flags = (prev.flags or { }) // {
-      "--rtlib" = "compiler-rt";
-      "-resource-dir" = "$out/lib/clang/${clangMajor}";
-    };
-    paths = (prev.paths or [ ]) ++ [
-      clang-unwrapped.lib
-      finalAttrs.finalPackage
-    ];
-  });
 })

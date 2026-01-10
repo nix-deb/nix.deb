@@ -5,7 +5,7 @@
 
   # From scope
   distroName,
-  libcxx,
+  cxxsysroot,
 
   # Injected from nixpkgs
   boehmgc,
@@ -16,7 +16,7 @@ stdenv.mkDerivation (finalAttrs: {
   inherit (boehmgc) version src;
 
   nativeBuildInputs = [
-    libcxx.sysroot.make
+    cxxsysroot.make
     autoreconfHook
   ];
 
@@ -39,8 +39,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Enable C++ support (needed for gc_cpp.h used by nix-expr)
     "--enable-cplusplus"
   ];
-
-  passthru.sysroot = libcxx.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

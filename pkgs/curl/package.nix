@@ -5,11 +5,15 @@
 
   # From scope
   distroName,
+  csysroot,
+  zlib,
+  openssl,
   libssh2,
   nghttp2,
   brotli,
   zstd,
   libidn2,
+  libunistring,
 
   # Injected from nixpkgs
   curl,
@@ -17,8 +21,17 @@
 
 # Combined sysroot with all curl dependencies
 let
-  sysroot = libssh2.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ nghttp2 brotli zstd libidn2 ];
+  sysroot = csysroot.override (prev: {
+    paths = (prev.paths or [ ]) ++ [
+      zlib
+      openssl
+      libssh2
+      nghttp2
+      brotli
+      zstd
+      libunistring
+      libidn2
+    ];
   });
 in
 
@@ -121,8 +134,4 @@ stdenv.mkDerivation (finalAttrs: {
     make install-pkgconfigDATA
     runHook postInstall
   '';
-
-  passthru.sysroot = sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

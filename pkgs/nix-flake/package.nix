@@ -5,17 +5,87 @@
 
   # From scope
   distroName,
+  cxxsysroot,
+  # nix-util and its dependencies
+  nix-util,
+  libblake3,
+  boost,
+  zlib,
+  openssl,
+  libarchive,
+  libsodium,
+  brotli,
+  libcpuid,
+  nlohmann_json,
+  # libarchive dependencies (for static linking)
+  acl,
+  attr,
+  bzip2,
+  xz,
+  zstd,
+  # curl and its dependencies
+  curl,
+  nghttp2,
+  libssh2,
+  libidn2,
+  libunistring,
+  # nix-store dependencies
+  libseccomp,
+  sqlite,
+  nix-store,
+  # nix-fetchers dependencies
+  pcre2,
+  libgit2,
+  nix-fetchers,
+  # nix-expr dependencies
+  boehmgc,
+  toml11,
   nix-expr,
 }:
 
 let
   nix = buildPackages.nixVersions.nix_2_32;
 
-  # Start from nix-expr.sysroot which already includes:
-  # - nix-util, nix-store, nix-fetchers, nix-expr
-  # - nlohmann_json, boost, boehmgc, toml11, etc.
-  # nix-flake doesn't need any additional dependencies
-  sysroot = nix-expr.sysroot;
+  # Build a sysroot with all dependencies for nix-flake
+  sysroot = cxxsysroot.override (prev: {
+    paths = (prev.paths or [ ]) ++ [
+      # nix-util and its dependencies
+      nix-util
+      libblake3
+      boost
+      zlib
+      openssl
+      libarchive
+      libsodium
+      brotli
+      libcpuid
+      nlohmann_json
+      # libarchive dependencies needed for static linking
+      acl
+      attr
+      bzip2
+      xz
+      zstd
+      # curl and its dependencies
+      curl
+      nghttp2
+      libssh2
+      libunistring
+      libidn2
+      # nix-store dependencies
+      libseccomp
+      sqlite
+      nix-store
+      # nix-fetchers dependencies
+      pcre2
+      libgit2
+      nix-fetchers
+      # nix-expr dependencies
+      boehmgc
+      toml11
+      nix-expr
+    ];
+  });
 in
 
 stdenv.mkDerivation (finalAttrs: {
@@ -80,8 +150,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Remove bin/ if it exists to avoid sysroot conflicts
     rm -rf $out/bin
   '';
-
-  passthru.sysroot = sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

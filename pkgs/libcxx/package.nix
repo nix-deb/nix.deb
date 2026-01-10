@@ -5,7 +5,7 @@
   buildEnv,
 
   # From scope
-  compiler-rt,
+  csysroot,
   distroName,
 
   # Directly injected
@@ -28,7 +28,7 @@ stdenv.mkDerivation (finalAttrs: {
   sourceRoot = "${finalAttrs.src.name}/runtimes";
 
   nativeBuildInputs = [
-    compiler-rt.sysroot.cmake
+    csysroot.cmake
     python3
   ];
 
@@ -66,14 +66,4 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "LIBCXX_STATICALLY_LINK_ABI_IN_STATIC_LIBRARY" true)
     (lib.cmakeBool "LIBCXX_HAS_ATOMIC_LIB" false)
   ];
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    flags = (prev.flags or { }) // {
-      "--unwindlib" = "libunwind";
-      "-stdlib" = "libc++";
-      "-cxx-isystem$out/include/c++/v1" = null;
-    };
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
-
 })

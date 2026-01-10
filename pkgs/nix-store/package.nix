@@ -5,36 +5,64 @@
 
   # From scope
   distroName,
-  # curl and its transitive dependencies (not in nix-util.sysroot)
+  cxxsysroot,
+  # nix-util and its dependencies
+  nix-util,
+  libblake3,
+  boost,
+  zlib,
+  openssl,
+  libarchive,
+  libsodium,
+  brotli,
+  libcpuid,
+  nlohmann_json,
+  # libarchive dependencies (for static linking)
+  acl,
+  attr,
+  bzip2,
+  xz,
+  zstd,
+  # curl and its dependencies
   curl,
   nghttp2,
   libssh2,
-  zstd,
   libidn2,
   libunistring,
-  zlib,
   # Additional nix-store dependencies
   libseccomp,
   sqlite,
-  nix-util,
 }:
 
 let
   nix = buildPackages.nixVersions.nix_2_32;
 
-  # Start from nix-util.sysroot (which has nix-util + libblake3, boost, openssl, libarchive, libsodium, brotli, libcpuid, nlohmann_json)
-  # and add curl plus its dependencies that aren't already in nix-util.sysroot
-  sysroot = nix-util.sysroot.override (prev: {
+  # Build a sysroot with all dependencies for nix-store
+  sysroot = cxxsysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [
-      # curl and its dependencies not already in nix-util.sysroot
-      # (openssl and brotli are already there)
+      # nix-util and its dependencies
+      nix-util
+      libblake3
+      boost
+      zlib
+      openssl
+      libarchive
+      libsodium
+      brotli
+      libcpuid
+      nlohmann_json
+      # libarchive dependencies needed for static linking
+      acl
+      attr
+      bzip2
+      xz
+      zstd
+      # curl and its dependencies
       curl
       nghttp2
       libssh2
-      zstd
-      libidn2
       libunistring
-      zlib
+      libidn2
       # Additional nix-store dependencies
       libseccomp
       sqlite
@@ -78,8 +106,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Remove bin/ if it exists to avoid sysroot conflicts
     rm -rf $out/bin
   '';
-
-  passthru.sysroot = sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

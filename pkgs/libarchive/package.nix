@@ -4,6 +4,8 @@
 
   # From scope
   distroName,
+  csysroot,
+  zlib,
   openssl,
   bzip2,
   xz,
@@ -16,11 +18,10 @@
 }:
 
 # libarchive needs: zlib, bzip2, xz/lzma, zstd for compression
-# openssl.sysroot already includes zlib, so we just add the other compression libs
-# acl and attr for ACL/xattr support (acl depends on attr)
+# openssl for crypto, acl and attr for ACL/xattr support
 let
-  sysroot = openssl.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ bzip2 xz zstd attr acl ];
+  sysroot = csysroot.override (prev: {
+    paths = (prev.paths or [ ]) ++ [ zlib openssl bzip2 xz zstd attr acl ];
   });
 in
 
@@ -45,7 +46,7 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "ENABLE_TEST" false)
 
     # Enable compression libraries we have available
-    (lib.cmakeBool "ENABLE_ZLIB" true)    # gzip - via openssl.sysroot
+    (lib.cmakeBool "ENABLE_ZLIB" true)    # gzip
     (lib.cmakeBool "ENABLE_BZip2" true)   # bzip2
     (lib.cmakeBool "ENABLE_LZMA" true)    # xz/lzma
     (lib.cmakeBool "ENABLE_ZSTD" true)    # zstd
@@ -89,8 +90,4 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace $out/lib/pkgconfig/libarchive.pc \
       --replace-fail "Requires.private:" "Requires.private: zlib bzip2 liblzma libzstd libcrypto libacl"
   '';
-
-  passthru.sysroot = sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

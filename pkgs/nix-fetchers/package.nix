@@ -5,20 +5,73 @@
 
   # From scope
   distroName,
-  # libgit2 dependencies not already in nix-store.sysroot
+  cxxsysroot,
+  # nix-util and its dependencies
+  nix-util,
+  libblake3,
+  boost,
+  zlib,
+  openssl,
+  libarchive,
+  libsodium,
+  brotli,
+  libcpuid,
+  nlohmann_json,
+  # libarchive dependencies (for static linking)
+  acl,
+  attr,
+  bzip2,
+  xz,
+  zstd,
+  # curl and its dependencies
+  curl,
+  nghttp2,
+  libssh2,
+  libidn2,
+  libunistring,
+  # nix-store dependencies
+  libseccomp,
+  sqlite,
+  nix-store,
+  # nix-fetchers dependencies
   pcre2,
   libgit2,
-  nix-store,
 }:
 
 let
   nix = buildPackages.nixVersions.nix_2_32;
 
-  # Start from nix-store.sysroot and add libgit2 with its remaining dependencies
-  # nix-store.sysroot already has libssh2, openssl, and zlib (through curl)
-  # so we only need to add pcre2 and libgit2
-  sysroot = nix-store.sysroot.override (prev: {
+  # Build a sysroot with all dependencies for nix-fetchers
+  sysroot = cxxsysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [
+      # nix-util and its dependencies
+      nix-util
+      libblake3
+      boost
+      zlib
+      openssl
+      libarchive
+      libsodium
+      brotli
+      libcpuid
+      nlohmann_json
+      # libarchive dependencies needed for static linking
+      acl
+      attr
+      bzip2
+      xz
+      zstd
+      # curl and its dependencies
+      curl
+      nghttp2
+      libssh2
+      libunistring
+      libidn2
+      # nix-store dependencies
+      libseccomp
+      sqlite
+      nix-store
+      # nix-fetchers dependencies
       pcre2
       libgit2
     ];
@@ -60,8 +113,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Remove bin/ if it exists to avoid sysroot conflicts
     rm -rf $out/bin
   '';
-
-  passthru.sysroot = sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

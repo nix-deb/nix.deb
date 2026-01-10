@@ -3,7 +3,6 @@
   fetchurl,
   stdenv,
   dpkg,
-  sysroot,
   distroName,
   distroVersion,
 }:
@@ -49,6 +48,4 @@ stdenv.mkDerivation (finalAttrs: {
 
     runHook postFixup
   '';
-
-  passthru.sysroot = sysroot.override { paths = [ finalAttrs.finalPackage ]; };
 })

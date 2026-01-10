@@ -5,7 +5,7 @@
 
   # From scope
   distroName,
-  compiler-rt,
+  csysroot,
 
   # Injected from nixpkgs
   libseccomp,
@@ -16,7 +16,7 @@ stdenv.mkDerivation (finalAttrs: {
   inherit (libseccomp) version src;
 
   nativeBuildInputs = [
-    compiler-rt.sysroot.make
+    csysroot.make
     gperf
   ];
 
@@ -30,8 +30,4 @@ stdenv.mkDerivation (finalAttrs: {
     # No tools from libseccomp needed,
     rm -rf $out/bin
   '';
-
-  passthru.sysroot = compiler-rt.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })

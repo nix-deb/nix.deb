@@ -4,6 +4,7 @@
 
   # From scope
   distroName,
+  csysroot,
   zlib,
 
   # Injected from nixpkgs
@@ -28,6 +29,11 @@
 # - SQLITE_MAX_VARIABLE_NUMBER: nixpkgs default for larger queries
 # - SQLITE_MAX_EXPR_DEPTH: nixpkgs default for complex expressions
 
+let
+  sysroot = csysroot.override (prev: {
+    paths = (prev.paths or [ ]) ++ [ zlib ];
+  });
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${sqlite.pname}";
   inherit (sqlite) version src;
@@ -35,7 +41,7 @@ stdenv.mkDerivation (finalAttrs: {
   __structuredAttrs = true;
 
   nativeBuildInputs = [
-    zlib.sysroot.make
+    sysroot.make
     tcl  # Required for autosetup configure system
   ];
 
@@ -66,8 +72,4 @@ stdenv.mkDerivation (finalAttrs: {
     # Remove man page for CLI we don't ship
     rm -rf $out/share
   '';
-
-  passthru.sysroot = zlib.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
-  });
 })
