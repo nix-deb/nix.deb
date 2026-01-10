@@ -39,4 +39,12 @@ stdenv.mkDerivation (finalAttrs: {
     # Enable C++ support (needed for gc_cpp.h used by nix-expr)
     "--enable-cplusplus"
   ];
+
+  # Fix undefined macro warnings for _MSVC_LANG
+  # The headers use `_MSVC_LANG >= ...` which triggers -Werror=undef on non-MSVC compilers
+  # because _MSVC_LANG is only defined on MSVC. Wrap with defined() check.
+  postInstall = ''
+    substituteInPlace $out/include/gc/gc_config_macros.h $out/include/gc/gc_cpp.h \
+      --replace-quiet '_MSVC_LANG >= ' 'defined(_MSVC_LANG) && _MSVC_LANG >= '
+  '';
 })

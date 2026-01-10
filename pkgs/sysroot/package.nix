@@ -159,8 +159,7 @@ let
 
                 [built-in options]
                 c_args = ['--sysroot=$out']
-                # -Wno-error=undef is needed because Boehm GC headers check _MSVC_LANG (MSVC-only) which triggers -Werror=undef
-                cpp_args = ['--sysroot=$out', '-stdlib=libc++', '-Wno-error=undef']
+                cpp_args = ['--sysroot=$out', '-stdlib=libc++']
                 c_link_args = ['--sysroot=$out']
                 cpp_link_args = ['--sysroot=$out', '-stdlib=libc++']
 
