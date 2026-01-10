@@ -54,22 +54,22 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 All cmake. Enables `s3://` URIs for `nix copy`. Without it, Nix works fine (use HTTPS URLs for S3 caches).
 
 **C libraries** (use compiler-rt.sysroot):
-- [ ] aws-c-common - Base library (no deps)
-- [ ] aws-checksums - CRC32c/CRC32 (aws-c-common)
-- [ ] aws-c-cal - Crypto abstraction (aws-c-common, openssl)
-- [ ] s2n-tls - TLS implementation (openssl)
-- [ ] aws-c-io - I/O and event loops (aws-c-cal, s2n-tls)
-- [ ] aws-c-compression - Huffman coding (aws-c-common)
-- [ ] aws-c-sdkutils - SDK utilities (aws-c-common)
-- [ ] aws-c-http - HTTP/1.1 and HTTP/2 (aws-c-io, aws-c-compression)
-- [ ] aws-c-auth - SigV4 signing (aws-c-http, aws-c-sdkutils, aws-c-cal)
-- [ ] aws-c-s3 - S3 client (aws-c-auth, aws-checksums, aws-c-http)
-- [ ] aws-c-mqtt - MQTT protocol (aws-c-http, aws-c-io)
-- [ ] aws-c-event-stream - Event streaming (aws-c-io, aws-checksums)
+- [x] aws-c-common - Base library (no deps)
+- [x] aws-checksums - CRC32c/CRC32 (aws-c-common)
+- [x] aws-c-cal - Crypto abstraction (aws-c-common, openssl)
+- [x] s2n-tls - TLS implementation (openssl)
+- [x] aws-c-io - I/O and event loops (aws-c-cal, s2n-tls)
+- [x] aws-c-compression - Huffman coding (aws-c-common)
+- [x] aws-c-sdkutils - SDK utilities (aws-c-common)
+- [x] aws-c-http - HTTP/1.1 and HTTP/2 (aws-c-io, aws-c-compression)
+- [x] aws-c-auth - SigV4 signing (aws-c-http, aws-c-sdkutils, aws-c-cal)
+- [x] aws-c-s3 - S3 client (aws-c-auth, aws-checksums, aws-c-http)
+- [x] aws-c-mqtt - MQTT protocol (aws-c-http, aws-c-io)
+- [x] aws-c-event-stream - Event streaming (aws-c-io, aws-checksums)
 
 **C++ libraries** (use libcxx.sysroot):
-- [ ] aws-crt-cpp - C++ wrapper (all aws-c-* above)
-- [ ] aws-sdk-cpp - Main SDK (aws-crt-cpp, curl, openssl, zlib) - build with: s3, transfer, identity-management, cognito-identity, sts
+- [x] aws-crt-cpp - C++ wrapper (all aws-c-* above)
+- [x] aws-sdk-cpp - Main SDK (aws-crt-cpp, curl, openssl, zlib) - build with: s3, transfer, identity-management, cognito-identity, sts
 
 ### Tier 7: Nix
 - [ ] nix-util
