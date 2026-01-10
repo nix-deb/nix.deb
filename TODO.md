@@ -49,52 +49,27 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] nlohmann_json (header-only)
 - [x] toml11 (header-only)
 
-### Tier 6: AWS SDK (Optional - SKIP RECOMMENDED)
+### Tier 6: AWS SDK (Optional - enables S3 binary caches)
 
-**Status**: S3 support is completely optional. Nix builds and runs fine without it.
+All cmake. Enables `s3://` URIs for `nix copy`. Without it, Nix works fine (use HTTPS URLs for S3 caches).
 
-**What AWS enables**: S3 binary cache store (`s3://bucket-name` URIs). Without AWS SDK:
-- `nix copy --to s3://...` fails with "Nix is not built with S3 support"
-- All other functionality works normally (HTTP binary caches, local stores, SSH stores, etc.)
-- Public S3 caches can still be accessed via HTTPS URLs (e.g., `https://bucket.s3.amazonaws.com`)
+**C libraries** (use compiler-rt.sysroot):
+- [ ] aws-c-common - Base library (no deps)
+- [ ] aws-checksums - CRC32c/CRC32 (aws-c-common)
+- [ ] aws-c-cal - Crypto abstraction (aws-c-common, openssl)
+- [ ] s2n-tls - TLS implementation (openssl)
+- [ ] aws-c-io - I/O and event loops (aws-c-cal, s2n-tls)
+- [ ] aws-c-compression - Huffman coding (aws-c-common)
+- [ ] aws-c-sdkutils - SDK utilities (aws-c-common)
+- [ ] aws-c-http - HTTP/1.1 and HTTP/2 (aws-c-io, aws-c-compression)
+- [ ] aws-c-auth - SigV4 signing (aws-c-http, aws-c-sdkutils, aws-c-cal)
+- [ ] aws-c-s3 - S3 client (aws-c-auth, aws-checksums, aws-c-http)
+- [ ] aws-c-mqtt - MQTT protocol (aws-c-http, aws-c-io)
+- [ ] aws-c-event-stream - Event streaming (aws-c-io, aws-checksums)
 
-**Build system detection**: Meson uses `dependency('aws-cpp-sdk-s3', required : false)`. If not found, `NIX_WITH_S3_SUPPORT=0` is set and S3 code is compiled out via `#if NIX_WITH_S3_SUPPORT`.
-
-**Dependency tree (14 packages, all cmake)**:
-```
-aws-sdk-cpp (C++)
-└── aws-crt-cpp (C++)
-    ├── aws-c-s3
-    │   ├── aws-c-auth
-    │   │   ├── aws-c-sdkutils ─── aws-c-common
-    │   │   ├── aws-c-http
-    │   │   │   ├── aws-c-compression ─── aws-c-common
-    │   │   │   ├── aws-c-io
-    │   │   │   │   ├── aws-c-cal ─── aws-c-common, openssl
-    │   │   │   │   └── s2n-tls ─── openssl
-    │   │   │   └── aws-c-cal
-    │   │   └── aws-c-cal
-    │   ├── aws-checksums ─── aws-c-common
-    │   └── aws-c-http
-    ├── aws-c-mqtt ─── aws-c-http, aws-c-io
-    ├── aws-c-event-stream ─── aws-c-io, aws-checksums
-    └── (all the above transitively)
-```
-
-**AWS SDK libraries linked by Nix** (from meson.build):
-- aws-cpp-sdk-transfer (multi-part uploads)
-- aws-cpp-sdk-s3 (S3 operations)
-- aws-cpp-sdk-identity-management (IAM role assumption)
-- aws-cpp-sdk-cognito-identity (Cognito auth)
-- aws-cpp-sdk-sts (STS token service)
-- aws-cpp-sdk-core (base SDK)
-- aws-crt-cpp (C++ wrapper for C libs)
-
-**Recommendation**: SKIP for initial release. Reasons:
-1. 14 additional packages to build and maintain
-2. aws-sdk-cpp is notoriously slow to compile (marked "big-parallel" in nixpkgs)
-3. Feature is optional - most users use HTTPS binary caches anyway
-4. Can be added later as an enhancement
+**C++ libraries** (use libcxx.sysroot):
+- [ ] aws-crt-cpp - C++ wrapper (all aws-c-* above)
+- [ ] aws-sdk-cpp - Main SDK (aws-crt-cpp, curl, openssl, zlib) - build with: s3, transfer, identity-management, cognito-identity, sts
 
 ### Tier 7: Nix
 - [ ] nix-util
