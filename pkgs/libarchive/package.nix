@@ -69,9 +69,10 @@ stdenv.mkDerivation (finalAttrs: {
     # Disable iconv - not needed for Nix's use case
     (lib.cmakeBool "ENABLE_ICONV" false)
 
-    # Disable extended attributes and ACLs
-    # These require system headers that may not be present/compatible
-    (lib.cmakeBool "ENABLE_XATTR" false)
+    # Enable extended attributes - uses glibc's sys/xattr.h (no extra library needed)
+    (lib.cmakeBool "ENABLE_XATTR" true)
+
+    # Disable ACLs - requires libacl which we haven't built yet
     (lib.cmakeBool "ENABLE_ACL" false)
 
     # Disable PCRE - use libc regex
