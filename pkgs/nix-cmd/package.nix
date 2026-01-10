@@ -130,10 +130,6 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   preConfigure = ''
-    # Disable precompiled headers (they require special handling in cross-compilation)
-    substituteInPlace nix-meson-build-support/common/meson.build \
-      --replace-fail "do_pch = cxx.get_id() == 'clang'" "do_pch = false"
-
     # Disable prelinking (meson's prelink feature only works with GCC, not clang)
     substituteInPlace meson.build \
       --replace-fail "prelink : true," "prelink : false,"

@@ -132,10 +132,4 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   __structuredAttrs = true;
-
-  preConfigure = ''
-    # Disable precompiled headers (they require special handling in cross-compilation)
-    substituteInPlace nix-meson-build-support/common/meson.build \
-      --replace-fail "do_pch = cxx.get_id() == 'clang'" "do_pch = false"
-  '';
 })
