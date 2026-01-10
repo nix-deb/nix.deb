@@ -21,6 +21,15 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "BUILD_SHARED_LIBS" false)
   ];
 
+  # Move pkgconfig from share to lib for consistency
+  postInstall = ''
+    if [ -d $out/share/pkgconfig ]; then
+      mkdir -p $out/lib/pkgconfig
+      mv $out/share/pkgconfig/* $out/lib/pkgconfig/
+      rmdir $out/share/pkgconfig
+    fi
+  '';
+
   passthru.sysroot = compiler-rt.sysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
   });

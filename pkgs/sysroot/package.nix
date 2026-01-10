@@ -27,7 +27,7 @@ let
         mapAttrsToList
         ;
 
-      inherit (buildPackages) cmakeMinimal meson ninja pkg-config runtimeShell;
+      inherit (buildPackages) cmakeMinimal meson ninja pkg-config-unwrapped runtimeShell;
 
       defaultArgs = {
         name = "${distroName}-sysroot-${distroVersion}";
@@ -131,9 +131,17 @@ let
             in
             result.override {
               postBuild = buildSysroot + ''
-                # Symlink ninja and pkg-config
+                # Symlink ninja
                 ln -s ${lib.getExe ninja} $out/bin/ninja
-                ln -s ${lib.getExe pkg-config} $out/bin/pkg-config
+
+                # Create pkg-config wrapper that sets the correct search path
+                cat > $out/bin/pkg-config <<PKGCONFIG
+                #!${runtimeShell}
+                export PKG_CONFIG_LIBDIR="$out/lib/pkgconfig"
+                export PKG_CONFIG_PATH=""
+                exec ${lib.getExe pkg-config-unwrapped} "\$@"
+                PKGCONFIG
+                chmod +x $out/bin/pkg-config
 
                 # Create meson cross file
                 cat > $out/meson-cross.ini <<EOF
@@ -149,7 +157,9 @@ let
                 cpp_args = ['--sysroot=$out', '-stdlib=libc++']
                 c_link_args = ['--sysroot=$out']
                 cpp_link_args = ['--sysroot=$out', '-stdlib=libc++']
-                pkg_config_path = '$out/lib/pkgconfig'
+
+                [properties]
+                pkg_config_libdir = '$out/lib/pkgconfig'
 
                 [host_machine]
                 system = 'linux'
@@ -161,7 +171,7 @@ let
                 # Setup hook for meson
                 mkdir -p $out/nix-support
                 cat > $out/nix-support/setup-hook <<EOF
-                export PKG_CONFIG_PATH=\$out/lib/pkgconfig
+                export PKG_CONFIG_PATH=$out/lib/pkgconfig
                 mesonConfigurePhase() {
                     runHook preConfigure
                     ${mesonExe} setup build \\
