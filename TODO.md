@@ -39,7 +39,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 ### Tier 4: Higher-Level
 - [x] libgit2 (openssl, libssh2, zlib, pcre2)
 - [x] libarchive (zlib, bzip2, xz, zstd, openssl)
-- [ ] boehm-gc
+- [x] boehm-gc
 - [ ] editline
 - [ ] lowdown
 
