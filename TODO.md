@@ -45,7 +45,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] lowdown
 
 ### Tier 5: C++
-- [ ] boost (zlib, bzip2, xz, zstd) - needs: context, coroutine, iostreams, url, container
+- [x] boost (zlib, bzip2, xz, zstd) - needs: context, coroutine, iostreams, url, container
 - [x] nlohmann_json (header-only)
 - [x] toml11 (header-only)
 
@@ -85,7 +85,7 @@ Large dependency tree starting with aws-c-common. Consider making optional.
 | make (env) | `.make` | CC/AR/RANLIB from env |
 | make (hardcoded) | base + `makeFlagsArray` | Use `__structuredAttrs = true` |
 | meson | TBD | Cross-file needed |
-| boost b2 | TBD | Custom toolset |
+| boost b2 | `libcxx.sysroot` | Custom user-config.jam with clang toolset |
 | header-only | base | Just copy headers |
 
 ## Known Issues
