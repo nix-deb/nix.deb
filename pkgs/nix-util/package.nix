@@ -14,6 +14,12 @@
   brotli,
   libcpuid,
   nlohmann_json,
+  # libarchive dependencies (for static linking)
+  acl,
+  attr,
+  bzip2,
+  xz,
+  zstd,
 }:
 
 let
@@ -29,6 +35,12 @@ let
       brotli
       libcpuid
       nlohmann_json
+      # libarchive dependencies needed for static linking
+      acl
+      attr
+      bzip2
+      xz
+      zstd
     ];
   });
 in

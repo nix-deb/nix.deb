@@ -71,7 +71,7 @@ All cmake. Enables `s3://` URIs for `nix copy`. Without it, Nix works fine (use 
 - [x] aws-crt-cpp - C++ wrapper (all aws-c-* above)
 - [x] aws-sdk-cpp - Main SDK (aws-crt-cpp, curl, openssl, zlib) - build with: s3, transfer, identity-management, cognito-identity, sts
 
-### Tier 7: Nix
+### Tier 7: Nix (Complete!)
 - [x] nix-util
 - [x] nix-store
 - [x] nix-fetchers
@@ -79,7 +79,7 @@ All cmake. Enables `s3://` URIs for `nix copy`. Without it, Nix works fine (use 
 - [x] nix-flake
 - [x] nix-main
 - [x] nix-cmd
-- [ ] nix
+- [x] nix
 
 ## Version Requirements (from Nix meson.build)
 
