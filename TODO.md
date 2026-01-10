@@ -45,7 +45,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 
 ### Tier 5: C++
 - [ ] boost (zlib, bzip2, xz, zstd) - needs: context, coroutine, iostreams, url, container
-- [ ] nlohmann_json (header-only)
+- [x] nlohmann_json (header-only)
 - [ ] toml11 (header-only)
 
 ### Tier 6: AWS SDK (Optional)
