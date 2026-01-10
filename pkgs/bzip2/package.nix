@@ -30,9 +30,23 @@ stdenv.mkDerivation (finalAttrs: {
 
   installPhase = ''
     runHook preInstall
-    mkdir -p $out/lib $out/include
+    mkdir -p $out/lib $out/include $out/lib/pkgconfig
     cp libbz2.a $out/lib/
     cp bzlib.h $out/include/
+
+    # Create pkgconfig file for static linking discovery
+    cat > $out/lib/pkgconfig/bzip2.pc <<EOF
+prefix=$out
+exec_prefix=\''${prefix}
+libdir=\''${exec_prefix}/lib
+includedir=\''${prefix}/include
+
+Name: bzip2
+Description: A high-quality block-sorting file compressor library
+Version: ${bzip2.version}
+Cflags: -I\''${includedir}
+Libs: -L\''${libdir} -lbz2
+EOF
     runHook postInstall
   '';
 

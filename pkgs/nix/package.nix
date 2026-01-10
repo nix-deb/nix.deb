@@ -57,8 +57,6 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail "do_pch = cxx.get_id() == 'clang'" "do_pch = false"
 
     # Create a custom meson cross file
-    # Note: cpp_link_args includes static library deps that aren't picked up by pkg-config
-    # when linking the final executable (libarchive deps: -lacl -lattr -llzma -lbz2)
     cat > cross.ini <<EOF
     [binaries]
     c = '${sysroot.meson}/bin/clang'
@@ -72,10 +70,7 @@ stdenv.mkDerivation (finalAttrs: {
     # -Wno-error=undef is needed because Boehm GC headers check _MSVC_LANG (MSVC-only) which triggers -Werror=undef
     cpp_args = ['--sysroot=${sysroot.meson}', '-stdlib=libc++', '-Wno-error=undef']
     c_link_args = ['--sysroot=${sysroot.meson}']
-    # Static library deps that pkg-config doesn't pick up for executables:
-    # - libarchive deps: -lacl -lattr -llzma -lbz2
-    # - libgit2 deps: -lpcre2-8
-    cpp_link_args = ['--sysroot=${sysroot.meson}', '-stdlib=libc++', '-lacl', '-lattr', '-llzma', '-lbz2', '-lpcre2-8']
+    cpp_link_args = ['--sysroot=${sysroot.meson}', '-stdlib=libc++']
 
     [properties]
     pkg_config_libdir = '${sysroot.meson}/lib/pkgconfig'

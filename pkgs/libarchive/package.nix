@@ -9,6 +9,7 @@
   xz,
   zstd,
   acl,
+  attr,
 
   # Injected from nixpkgs
   libarchive,
@@ -16,10 +17,10 @@
 
 # libarchive needs: zlib, bzip2, xz/lzma, zstd for compression
 # openssl.sysroot already includes zlib, so we just add the other compression libs
-# acl.sysroot includes libacl and libattr for ACL/xattr support
+# acl and attr for ACL/xattr support (acl depends on attr)
 let
   sysroot = openssl.sysroot.override (prev: {
-    paths = (prev.paths or [ ]) ++ [ bzip2 xz zstd acl ];
+    paths = (prev.paths or [ ]) ++ [ bzip2 xz zstd attr acl ];
   });
 in
 
@@ -81,6 +82,13 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "ENABLE_PCREPOSIX" false)
     (lib.cmakeBool "ENABLE_PCRE2POSIX" false)
   ];
+
+  # Fix pkgconfig to use Requires.private for proper transitive dependency resolution
+  # This allows pkg-config --libs --static to find all needed libraries
+  postInstall = ''
+    substituteInPlace $out/lib/pkgconfig/libarchive.pc \
+      --replace-fail "Requires.private:" "Requires.private: zlib bzip2 liblzma libzstd libcrypto libacl"
+  '';
 
   passthru.sysroot = sysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];

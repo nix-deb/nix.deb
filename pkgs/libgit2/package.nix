@@ -67,6 +67,13 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "ENABLE_REPRODUCIBLE_BUILDS" true)
   ];
 
+  # Fix pkgconfig to include libssh2 in Requires.private for proper static linking
+  # The generated .pc file has libssh2 in Libs.private but not Requires.private
+  postInstall = ''
+    substituteInPlace $out/lib/pkgconfig/libgit2.pc \
+      --replace-fail "Requires.private: openssl" "Requires.private: libssh2 openssl"
+  '';
+
   passthru.sysroot = sysroot.override (prev: {
     paths = (prev.paths or [ ]) ++ [ finalAttrs.finalPackage ];
   });

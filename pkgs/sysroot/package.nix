@@ -135,11 +135,12 @@ let
                 ln -s ${lib.getExe ninja} $out/bin/ninja
 
                 # Create pkg-config wrapper that sets the correct search path
+                # and always uses --static to pick up Libs.private and Requires.private
                 cat > $out/bin/pkg-config <<PKGCONFIG
                 #!${runtimeShell}
                 export PKG_CONFIG_LIBDIR="$out/lib/pkgconfig"
                 export PKG_CONFIG_PATH=""
-                exec ${lib.getExe pkg-config-unwrapped} "\$@"
+                exec ${lib.getExe pkg-config-unwrapped} --static "\$@"
                 PKGCONFIG
                 chmod +x $out/bin/pkg-config
 

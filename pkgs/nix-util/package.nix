@@ -8,6 +8,7 @@
   libcxx,
   libblake3,
   boost,
+  zlib,
   openssl,
   libarchive,
   libsodium,
@@ -29,6 +30,7 @@ let
     paths = (prev.paths or [ ]) ++ [
       libblake3
       boost
+      zlib
       openssl
       libarchive
       libsodium
