@@ -10,6 +10,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] libcxx - libc++, libc++abi, libunwind
 
 ### Tier 1: Core C Libraries
+- [x] libattr - Extended attributes (dependency of libacl)
 - [x] libblake3 - BLAKE3 hash
 - [x] zlib - Compression
 - [x] bzip2 - Compression
