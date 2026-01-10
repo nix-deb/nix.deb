@@ -24,6 +24,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] pcre2 - Regex
 - [x] libunistring - Unicode
 - [x] nghttp2 - HTTP/2
+- [x] ncurses - Terminal handling (dependency of editline)
 
 ### Tier 2: With Simple Dependencies
 - [x] openssl (zlib)
@@ -40,7 +41,7 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] libgit2 (openssl, libssh2, zlib, pcre2)
 - [x] libarchive (zlib, bzip2, xz, zstd, openssl)
 - [x] boehm-gc
-- [ ] editline
+- [x] editline (ncurses)
 - [x] lowdown
 
 ### Tier 5: C++

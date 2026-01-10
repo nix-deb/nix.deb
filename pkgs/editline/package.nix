@@ -1,6 +1,7 @@
 {
   lib,
   stdenv,
+  autoreconfHook,
 
   # From scope
   distroName,
@@ -14,7 +15,10 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "${distroName}-${editline.pname}";
   inherit (editline) version src;
 
-  nativeBuildInputs = [ ncurses.sysroot.make ];
+  nativeBuildInputs = [
+    autoreconfHook
+    ncurses.sysroot.make
+  ];
 
   configureFlags = [
     "--host=x86_64-linux-gnu"
