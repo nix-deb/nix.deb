@@ -49,8 +49,52 @@ Dependencies for building Nix with a pure LLVM toolchain targeting Ubuntu/Debian
 - [x] nlohmann_json (header-only)
 - [x] toml11 (header-only)
 
-### Tier 6: AWS SDK (Optional)
-Large dependency tree starting with aws-c-common. Consider making optional.
+### Tier 6: AWS SDK (Optional - SKIP RECOMMENDED)
+
+**Status**: S3 support is completely optional. Nix builds and runs fine without it.
+
+**What AWS enables**: S3 binary cache store (`s3://bucket-name` URIs). Without AWS SDK:
+- `nix copy --to s3://...` fails with "Nix is not built with S3 support"
+- All other functionality works normally (HTTP binary caches, local stores, SSH stores, etc.)
+- Public S3 caches can still be accessed via HTTPS URLs (e.g., `https://bucket.s3.amazonaws.com`)
+
+**Build system detection**: Meson uses `dependency('aws-cpp-sdk-s3', required : false)`. If not found, `NIX_WITH_S3_SUPPORT=0` is set and S3 code is compiled out via `#if NIX_WITH_S3_SUPPORT`.
+
+**Dependency tree (14 packages, all cmake)**:
+```
+aws-sdk-cpp (C++)
+└── aws-crt-cpp (C++)
+    ├── aws-c-s3
+    │   ├── aws-c-auth
+    │   │   ├── aws-c-sdkutils ─── aws-c-common
+    │   │   ├── aws-c-http
+    │   │   │   ├── aws-c-compression ─── aws-c-common
+    │   │   │   ├── aws-c-io
+    │   │   │   │   ├── aws-c-cal ─── aws-c-common, openssl
+    │   │   │   │   └── s2n-tls ─── openssl
+    │   │   │   └── aws-c-cal
+    │   │   └── aws-c-cal
+    │   ├── aws-checksums ─── aws-c-common
+    │   └── aws-c-http
+    ├── aws-c-mqtt ─── aws-c-http, aws-c-io
+    ├── aws-c-event-stream ─── aws-c-io, aws-checksums
+    └── (all the above transitively)
+```
+
+**AWS SDK libraries linked by Nix** (from meson.build):
+- aws-cpp-sdk-transfer (multi-part uploads)
+- aws-cpp-sdk-s3 (S3 operations)
+- aws-cpp-sdk-identity-management (IAM role assumption)
+- aws-cpp-sdk-cognito-identity (Cognito auth)
+- aws-cpp-sdk-sts (STS token service)
+- aws-cpp-sdk-core (base SDK)
+- aws-crt-cpp (C++ wrapper for C libs)
+
+**Recommendation**: SKIP for initial release. Reasons:
+1. 14 additional packages to build and maintain
+2. aws-sdk-cpp is notoriously slow to compile (marked "big-parallel" in nixpkgs)
+3. Feature is optional - most users use HTTPS binary caches anyway
+4. Can be added later as an enhancement
 
 ### Tier 7: Nix
 - [ ] nix-util
